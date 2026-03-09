@@ -1,0 +1,288 @@
+-- WARNING: This schema is for context only and is not meant to be run.
+
+-- Table order and constraints may not be valid for execution.
+ 
+CREATE TABLE public.ahorros (
+
+  Ahorros_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Cuenta_ahorros numeric,
+
+  Inversiones numeric,
+
+  Emergencias numeric,
+
+  Total_ahorros numeric,
+
+  CONSTRAINT ahorros_pkey PRIMARY KEY (Ahorros_ID),
+
+  CONSTRAINT ahorros_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.alimentos (
+
+  Alimentos_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Compra numeric,
+
+  Fuera numeric,
+
+  Total_alimentos numeric,
+
+  CONSTRAINT alimentos_pkey PRIMARY KEY (Alimentos_ID),
+
+  CONSTRAINT alimentos_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.deudas (
+
+  Deudas_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Vivienda_principal numeric,
+
+  Vivienda numeric,
+
+  Auto numeric,
+
+  Tarjeta_credito numeric,
+
+  Prestamos numeric,
+
+  Muebles numeric,
+
+  Pension numeric,
+
+  Otra numeric,
+
+  Total_deudas numeric,
+
+  CONSTRAINT deudas_pkey PRIMARY KEY (Deudas_ID),
+
+  CONSTRAINT deudas_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.entretenimiento_otros (
+
+  Entretenimiento_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  TV numeric,
+
+  Cine numeric,
+
+  Vacaciones numeric,
+
+  Regalos numeric,
+
+  Donaciones numeric,
+
+  Membresia numeric,
+
+  Hobbies numeric,
+
+  Total_ent numeric,
+
+  CONSTRAINT entretenimiento_otros_pkey PRIMARY KEY (Entretenimiento_ID),
+
+  CONSTRAINT entretenimiento_otros_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.familia (
+
+  Familia_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Matricula numeric,
+
+  Cuido_etc numeric,
+
+  Materiales numeric,
+
+  Mesada numeric,
+
+  Ayuda numeric,
+
+  Ropa numeric,
+
+  Total_familia numeric,
+
+  CONSTRAINT familia_pkey PRIMARY KEY (Familia_ID),
+
+  CONSTRAINT familia_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.hogar (
+
+  Hogar_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Agua_electricidad_gas numeric,
+
+  Celular numeric,
+
+  Internet numeric,
+
+  Seguro_propiedad numeric,
+
+  Contribuciones_propiedad numeric,
+
+  Contribuciones_ingreso numeric,
+
+  Mantenimiento_propiedades numeric,
+
+  Cuota_mantenimiento numeric,
+
+  Total_hogar numeric,
+
+  CONSTRAINT hogar_pkey PRIMARY KEY (Hogar_ID),
+
+  CONSTRAINT hogar_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.ingresos (
+
+  Ingresos_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Salario1 numeric,
+
+  Salario2 numeric,
+
+  SS numeric,
+
+  Veterano numeric,
+
+  Pensiones numeric,
+
+  Bonos numeric,
+
+  Regalos numeric,
+
+  Inversiones numeric,
+
+  Reintegros numeric,
+
+  Otros numeric,
+
+  Total_ingresos numeric,
+
+  CONSTRAINT ingresos_pkey PRIMARY KEY (Ingresos_ID),
+
+  CONSTRAINT ingresos_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.proteccion (
+
+  Proteccion_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Vida numeric,
+
+  Incapacidad numeric,
+
+  Cancer numeric,
+
+  Total_protec numeric,
+
+  CONSTRAINT proteccion_pkey PRIMARY KEY (Proteccion_ID),
+
+  CONSTRAINT proteccion_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.resumen (
+
+  Resumen_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Total_ingresos numeric,
+
+  Total_gastos numeric,
+
+  Total_deudas numeric,
+
+  Total_perdidas numeric,
+
+  CONSTRAINT resumen_pkey PRIMARY KEY (Resumen_ID),
+
+  CONSTRAINT resumen_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.salud (
+
+  Salud_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Seguros numeric,
+
+  Citas numeric,
+
+  Gimnasio numeric,
+
+  Terapias numeric,
+
+  Total_salud numeric,
+
+  CONSTRAINT salud_pkey PRIMARY KEY (Salud_ID),
+
+  CONSTRAINT salud_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.transportacion (
+
+  Transportacion_ID integer GENERATED ALWAYS AS IDENTITY NOT NULL,
+
+  email character varying,
+
+  Gasolina numeric,
+
+  Seguro_marbete numeric,
+
+  Mantenimiento numeric,
+
+  Estacionamiento_peajes numeric,
+
+  Taxi numeric,
+
+  Otros numeric,
+
+  Total_transp numeric,
+
+  CONSTRAINT transportacion_pkey PRIMARY KEY (Transportacion_ID),
+
+  CONSTRAINT transportacion_email_fkey FOREIGN KEY (email) REFERENCES public.usuarios(email)
+
+);
+
+CREATE TABLE public.usuarios (
+
+  email character varying NOT NULL,
+
+  password character varying,
+
+  CONSTRAINT usuarios_pkey PRIMARY KEY (email)
+
+);
+ 
