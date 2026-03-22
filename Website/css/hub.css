@@ -1,0 +1,231 @@
+/*
+Nombre: Jared Rodriguez & Jeramy Alejandrino
+Fecha de creación: 22 de marzo de 2026
+Fecha de última edición: 22 de marzo de 2026
+*/
+
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
+
+    :root {
+      --bg: #f5f5f0;
+      --surface: #ffffff;
+      --primary: #1a1a2e;
+      --accent-green: #2d6a4f;
+      --accent-red: #c1121f;
+      --accent-yellow: #f4a261;
+      --text: #1a1a2e;
+      --text-muted: #6b7280;
+      --border: #e5e5e0;
+      --shadow: 0 2px 8px rgba(0,0,0,0.08);
+      --shadow-hover: 0 8px 24px rgba(0,0,0,0.14);
+    }
+
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+    }
+
+    /* NAVBAR */
+    nav {
+      background: var(--primary);
+      padding: 0 2rem;
+      height: 60px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+
+    .nav-logo {
+      font-family: 'DM Mono', monospace;
+      font-size: 1rem;
+      color: #ffffff;
+      letter-spacing: 0.05em;
+    }
+
+    .nav-logo span {
+      color: var(--accent-yellow);
+    }
+
+    .nav-links {
+      display: flex;
+      gap: 1.5rem;
+      list-style: none;
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.7);
+      text-decoration: none;
+      font-size: 0.875rem;
+      font-weight: 500;
+      transition: color 0.2s;
+    }
+
+    .nav-links a:hover,
+    .nav-links a.active {
+      color: #ffffff;
+    }
+
+    /* MAIN CONTENT */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 2.5rem 1.5rem;
+    }
+
+    .page-header {
+      margin-bottom: 2rem;
+    }
+
+    .page-header h1 {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 0.25rem;
+    }
+
+    /* SECTION LABEL */
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.7rem;
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.12em;
+      color: var(--text-muted);
+      margin-bottom: 0.75rem;
+    }
+
+    /* GRID */
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-bottom: 1.5rem;
+    }
+
+    /* CATEGORY BUTTONS */
+    .cat-btn {
+      background: var(--surface);
+      border: 1.5px solid var(--border);
+      border-radius: 12px;
+      padding: 1.25rem 1rem;
+      cursor: pointer;
+      text-align: left;
+      transition: all 0.2s ease;
+      box-shadow: var(--shadow);
+      text-decoration: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .cat-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      border-color: var(--primary);
+    }
+
+    .cat-btn .icon {
+      font-size: 1.4rem;
+    }
+
+    .cat-btn .label {
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .cat-btn .sublabel {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    /* Color accents per category */
+    .cat-btn.deudas { border-top: 3px solid var(--accent-red); }
+    .cat-btn.gastos { border-top: 3px solid var(--accent-yellow); }
+    .cat-btn.transportacion { border-top: 3px solid var(--accent-yellow); }
+    .cat-btn.ahorros { border-top: 3px solid var(--accent-green); }
+    .cat-btn.salud { border-top: 3px solid var(--accent-green); }
+    .cat-btn.alimentos { border-top: 3px solid var(--accent-green); }
+    .cat-btn.familia { border-top: 3px solid var(--accent-yellow); }
+    .cat-btn.proteccion { border-top: 3px solid var(--accent-green); }
+    .cat-btn.ingresos { border-top: 3px solid var(--accent-green); }
+
+    /* BOTTOM ROW - special buttons */
+    .bottom-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+      margin-top: 0.5rem;
+    }
+
+    .special-btn {
+      border-radius: 12px;
+      padding: 1rem;
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 0.9rem;
+      font-weight: 600;
+      transition: all 0.2s ease;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+    }
+
+    .special-btn.meta {
+      background: var(--accent-green);
+      color: #ffffff;
+    }
+
+    .special-btn.anual {
+      background: var(--primary);
+      color: #ffffff;
+    }
+
+    .special-btn.calcular {
+      background: var(--surface);
+      color: var(--text);
+      border: 1.5px solid var(--border);
+      box-shadow: var(--shadow);
+    }
+
+    .special-btn:hover {
+      transform: translateY(-2px);
+      box-shadow: var(--shadow-hover);
+      opacity: 0.92;
+    }
+
+    .special-btn .btn-sub {
+      font-size: 0.72rem;
+      font-weight: 400;
+      opacity: 0.75;
+    }
+
+    /* RESPONSIVE */
+    @media (max-width: 640px) {
+      .grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .bottom-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .bottom-row .calcular {
+        grid-column: span 2;
+      }
+    }
