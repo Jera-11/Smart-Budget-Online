@@ -1,0 +1,153 @@
+/*
+Nombre: Jared Rodriguez & Jeramy Alejandrino
+Fecha de creación: 11 de abril de 2026
+Fecha de última edición: 11 de abril de 2026
+*/
+
+// ---- SUPABASE INITIALIZATION ----
+const { createClient } = supabase;
+
+const SUPABASE_URL = 'https://ealjwyrdnljfidergbvg.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhbGp3eXJkbmxqZmlkZXJnYnZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwMTc1MDcsImV4cCI6MjA4ODU5MzUwN30.f6MvQTBpX7C9VzLIm6Q5YfIvRMqvuBMdoNDOL4zYeqM';
+
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// ---- DATE SELECTOR ----
+// Set current month and year on load
+window.addEventListener('DOMContentLoaded', () => {
+  const now = new Date();
+  document.getElementById('month-select').value = now.getMonth();
+  document.getElementById('year-select').value = now.getFullYear();
+  calcularTotal();
+});
+
+function changeMonth(direction) {
+  const monthSelect = document.getElementById('month-select');
+  const yearSelect = document.getElementById('year-select');
+
+  let month = parseInt(monthSelect.value);
+  let year = parseInt(yearSelect.value);
+
+  month += direction;
+
+  if (month < 0) {
+    month = 11;
+    year -= 1;
+  } else if (month > 11) {
+    month = 0;
+    year += 1;
+  }
+
+  monthSelect.value = month;
+  yearSelect.value = year;
+}
+
+function onDateChange() {
+  calcularTotal();
+}
+
+// ---- TOTAL CALCULATOR ----
+// Reads all .field-input elements and sums them up
+function calcularTotal() {
+  const inputs = document.querySelectorAll('.field-input');
+  let total = 0;
+
+  inputs.forEach(input => {
+    const val = parseFloat(input.value);
+    if (!isNaN(val)) {
+      total += val;
+    }
+  });
+
+  const display = document.getElementById('total-display');
+  display.textContent = '$' + total.toFixed(2);
+}
+
+// Auto-recalculate when any input changes
+document.addEventListener('input', (e) => {
+  if (e.target.classList.contains('field-input')) {
+    calcularTotal();
+  }
+});
+
+// ---- OTRAS DEUDAS (extra fields) ----
+let otraDeudaCount = 0;
+
+function addOtraDeuda() {
+  otraDeudaCount++;
+  const container = document.getElementById('otras-deudas-container');
+
+  const div = document.createElement('div');
+  div.classList.add('extra-field');
+  div.id = 'extra-' + otraDeudaCount;
+
+  div.innerHTML = `
+    <input type="text" placeholder="Descripción" id="extra-label-${otraDeudaCount}">
+    <div class="field-input-wrap">
+      <span class="field-symbol">$</span>
+      <input type="number" class="field-input" id="extra-val-${otraDeudaCount}" placeholder="0.00" min="0" step="0.01">
+    </div>
+    <button class="remove-btn" onclick="removeOtraDeuda(${otraDeudaCount})">✕</button>
+  `;
+
+  container.appendChild(div);
+}
+
+function removeOtraDeuda(id) {
+  const el = document.getElementById('extra-' + id);
+  if (el) {
+    el.remove();
+    calcularTotal();
+  }
+}
+
+// ---- GUARDAR EN SUPABASE ----
+async function guardarDatos() {
+  const { data: { user } } = await db.auth.getUser();
+ 
+  if (!user) {
+    alert('No hay sesión activa. Por favor inicia sesión.');
+    window.location.href = 'login.html';
+    return;
+  }
+ 
+  const email = user.email;
+ 
+  // Sumar todas las "otras deudas" extras
+  let otraSum = 0;
+  const extraInputs = document.querySelectorAll('#otras-deudas-container .field-input');
+  extraInputs.forEach(input => {
+    const val = parseFloat(input.value);
+    if (!isNaN(val)) otraSum += val;
+  });
+ 
+  // Sumar el campo fijo "Deuda médica" (Otra) también
+  const otraFija = parseFloat(document.getElementById('Otra')?.value) || 0;
+  const otraTotal = otraFija + otraSum;
+ 
+  const datos = {
+    email: email,
+    Prestamos:          parseFloat(document.getElementById('Prestamos')?.value) || 0,
+    Vivienda_principal: parseFloat(document.getElementById('Vivienda_principal')?.value) || 0,
+    Tarjeta_credito:    parseFloat(document.getElementById('Tarjeta_credito')?.value) || 0,
+    Otra:               otraTotal,
+    Total_deudas:       parseFloat(document.getElementById('total-display')?.textContent.replace('$', '')) || 0
+  };
+ 
+  const { error } = await db
+    .from('deudas')
+    .upsert(datos, { onConflict: 'email' });
+ 
+  if (error) {
+    alert('Error al guardar: ' + error.message);
+  } else {
+    alert('¡Guardado exitosamente!');
+    window.location.href = 'Home.html';
+  }
+}
+
+// ---- SIGN OUT ----
+async function handleSignOut() {
+  await db.auth.signOut();
+  window.location.href = 'login.html';
+}

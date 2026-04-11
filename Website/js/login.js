@@ -1,45 +1,76 @@
 /*
 Nombre: Jared Rodriguez & Jeramy Alejandrino
 Fecha de creación: 22 de marzo de 2026
-Fecha de última edición: 22 de marzo de 2026
+Fecha de última edición: 11 de abril de 2026
 */
 
-function handleSignIn() {
-      const email = document.getElementById('email');
-      const password = document.getElementById('password');
-      const emailError = document.getElementById('email-error');
-      const passwordError = document.getElementById('password-error');
-
-      let valid = true;
-
-      // Validar email
-      if (!email.value || !email.value.includes('@')) {
-        email.classList.add('error');
-        emailError.classList.add('visible');
-        valid = false;
-      } else {
-        email.classList.remove('error');
-        emailError.classList.remove('visible');
-      }
-
-      // Validar password
-      if (!password.value) {
-        password.classList.add('error');
-        passwordError.classList.add('visible');
-        valid = false;
-      } else {
-        password.classList.remove('error');
-        passwordError.classList.remove('visible');
-      }
-
-      if (valid) {
-        // Aqui va la conexion con Supabase
-        alert('Sign in exitoso (conectar con Supabase)');
-        // window.location.href = 'hub.html'; // redirigir al hub
-      }
+// Inicializar Supabase
+const { createClient } = supabase;
+ 
+const SUPABASE_URL = 'https://ealjwyrdnljfidergbvg.supabase.co';
+const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhbGp3eXJkbmxqZmlkZXJnYnZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwMTc1MDcsImV4cCI6MjA4ODU5MzUwN30.f6MvQTBpX7C9VzLIm6Q5YfIvRMqvuBMdoNDOL4zYeqM';
+ 
+const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+ 
+// ---- SIGN IN ----
+async function handleSignIn() {
+  const email = document.getElementById('email');
+  const password = document.getElementById('password');
+  const emailError = document.getElementById('email-error');
+  const passwordError = document.getElementById('password-error');
+ 
+  let valid = true;
+ 
+  if (!email.value || !email.value.includes('@')) {
+    email.classList.add('error');
+    emailError.classList.add('visible');
+    valid = false;
+  } else {
+    email.classList.remove('error');
+    emailError.classList.remove('visible');
+  }
+ 
+  if (!password.value) {
+    password.classList.add('error');
+    passwordError.classList.add('visible');
+    valid = false;
+  } else {
+    password.classList.remove('error');
+    passwordError.classList.remove('visible');
+  }
+ 
+  if (valid) {
+    const { data, error } = await db.auth.signInWithPassword({
+      email: email.value,
+      password: password.value
+    });
+ 
+    if (error) {
+      alert('Error: ' + error.message);
+    } else {
+      window.location.href = 'Home.html';
     }
-
-    function handleRegister() {
-      // Aqui va la logica de registro con Supabase
-      alert('Registro (conectar con Supabase)');
-    }
+  }
+}
+ 
+// ---- SIGN UP (REGISTRARSE) ----
+async function handleRegister() {
+  const email = document.getElementById('email');
+  const password = document.getElementById('password');
+ 
+  if (!email.value || !password.value) {
+    alert('Por favor entra tu email y contraseña.');
+    return;
+  }
+ 
+  const { data, error } = await db.auth.signUp({
+    email: email.value,
+    password: password.value
+  });
+ 
+  if (error) {
+    alert('Error: ' + error.message);
+  } else {
+    alert('¡Cuenta creada! Revisa tu email para confirmar.');
+  }
+}
