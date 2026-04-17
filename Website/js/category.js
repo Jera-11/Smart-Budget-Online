@@ -12,6 +12,36 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+
+// ---- CARGAR DATOS AL ABRIR LA PÁGINA ----
+async function cargarDatos() {
+  const { data: { user } } = await db.auth.getUser();
+ 
+  if (!user) {
+    window.location.href = 'login.html';
+    return;
+  }
+ 
+  const { data, error } = await db
+    .from('deudas')
+    .select('*')
+    .eq('email', user.email)
+    .single();
+ 
+  if (error || !data) return; // si no hay datos guardados, no hace nada
+ 
+  // Llenar los campos con los datos guardados
+  if (data.Prestamos)          document.getElementById('Prestamos').value = data.Prestamos;
+  if (data.matricula_prestamo) document.getElementById('matricula_prestamo').value = data.matricula_prestamo;
+  if (data.Vivienda_principal) document.getElementById('Vivienda_principal').value = data.Vivienda_principal;
+  if (data.Tarjeta_credito)    document.getElementById('Tarjeta_credito').value = data.Tarjeta_credito;
+  if (data.Otra)               document.getElementById('Otra').value = data.Otra;
+ 
+  // Recalcular el total con los datos cargados
+  calcularTotal();
+}
+
+
 // ---- DATE SELECTOR ----
 // Set current month and year on load
 window.addEventListener('DOMContentLoaded', () => {
@@ -19,6 +49,7 @@ window.addEventListener('DOMContentLoaded', () => {
   document.getElementById('month-select').value = now.getMonth();
   document.getElementById('year-select').value = now.getFullYear();
   calcularTotal();
+  cargarDatos();
 });
 
 function changeMonth(direction) {
@@ -128,6 +159,7 @@ async function guardarDatos() {
   const datos = {
     email: email,
     Prestamos:          parseFloat(document.getElementById('Prestamos')?.value) || 0,
+	matricula_prestamo: parseFloat(document.getElementById('matricula_prestamo')?.value) || 0,
     Vivienda_principal: parseFloat(document.getElementById('Vivienda_principal')?.value) || 0,
     Tarjeta_credito:    parseFloat(document.getElementById('Tarjeta_credito')?.value) || 0,
     Otra:               otraTotal,
