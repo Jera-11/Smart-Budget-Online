@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html>
+<!--
+Nombre: Jared Rodriguez & Jeramy Alejandrino
+Fecha de creación: 11 de abril de 2026
+Fecha de última edición: 17 de abril de 2026
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Ahorros - Smart Budget Online</title>
+  <link rel="stylesheet" href="css/category.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/ahorros.js"></script>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">Smart<span>Budget</span> Online</div>
+    <ul class="nav-links">
+      <li><a href="#">Dashboard</a></li>
+      <li><a href="Home.html">Hub</a></li>
+      <li><a href="#">Perfil</a></li>
+      <li><a href="#" onclick="handleSignOut()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <!-- PAGE HEADER -->
+    <div class="page-header">
+      <h1 id="page-title">Ahorros</h1>
+    </div>
+
+    <!-- DATE SELECTOR -->
+    <div class="date-selector">
+      <button class="date-arrow" onclick="changeMonth(-1)">&#8249;</button>
+      <select id="month-select" onchange="onDateChange()">
+        <option value="0">Enero</option>
+        <option value="1">Febrero</option>
+        <option value="2">Marzo</option>
+        <option value="3">Abril</option>
+        <option value="4">Mayo</option>
+        <option value="5">Junio</option>
+        <option value="6">Julio</option>
+        <option value="7">Agosto</option>
+        <option value="8">Septiembre</option>
+        <option value="9">Octubre</option>
+        <option value="10">Noviembre</option>
+        <option value="11">Diciembre</option>
+      </select>
+      <select id="year-select" onchange="onDateChange()">
+        <option value="2024">2024</option>
+        <option value="2025">2025</option>
+        <option value="2026" selected>2026</option>
+        <option value="2027">2027</option>
+        <option value="2028">2028</option>
+        <option value="2029">2029</option>
+      </select>
+      <button class="date-arrow" onclick="changeMonth(1)">&#8250;</button>
+    </div>
+
+    <!-- FIELDS GRID -->
+    <div class="fields-grid" id="fields-grid">
+
+      <!-- Campo 1 -->
+      <div class="field-card">
+        <div class="field-label">Cuenta de Ahorros</div>
+        <div class="field-input-wrap">
+          <span class="field-symbol">$</span>
+          <input type="number" class="field-input" id="Cuenta_ahorros" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+
+      <!-- Campo 2 -->
+      <div class="field-card">
+        <div class="field-label">Inversiones</div>
+        <div class="field-input-wrap">
+          <span class="field-symbol">$</span>
+          <input type="number" class="field-input" id="Inversiones" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+
+      <!-- Campo 3 -->
+      <div class="field-card">
+        <div class="field-label">Emergencias</div>
+        <div class="field-input-wrap">
+          <span class="field-symbol">$</span>
+          <input type="number" class="field-input" id="Emergencias" placeholder="0.00" min="0" step="0.01">
+        </div>
+      </div>
+
+      <!-- Campo 4 — Otros ahorros (expandible) -->
+      <div class="field-card field-card-wide">
+        <div class="field-label">
+          Otros ahorros
+          <button class="add-btn" onclick="addOtroAhorro()">+</button>
+        </div>
+        <div id="otros-ahorros-container">
+          <!-- campos extra se añaden aqui con JS -->
+        </div>
+      </div>
+
+    </div>
+
+    <!-- TOTAL -->
+    <div class="total-bar">
+      <span class="total-label">Total Ahorros:</span>
+      <span class="total-amount positive" id="total-display">$0.00</span>
+    </div>
+
+    <!-- GUARDAR BUTTON -->
+    <div class="action-row">
+      <button class="btn-save" onclick="guardarDatos()">Guardar y regresar al Hub</button>
+    </div>
+
+  </main>
+
+</body>
+</html>
