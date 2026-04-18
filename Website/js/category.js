@@ -20,10 +20,10 @@ async function cargarDatos() {
     window.location.href = 'login.html';
     return;
   }
- 
-  const mes = parseInt(document.getElementById('month-select').value) + 1;
+
+  const mes  = parseInt(document.getElementById('month-select').value) + 1;
   const anio = parseInt(document.getElementById('year-select').value);
- 
+
   // Cargar campos fijos
   const { data, error } = await db
     .from('deudas')
@@ -32,32 +32,33 @@ async function cargarDatos() {
     .eq('mes', mes)
     .eq('anio', anio)
     .single();
- 
+
   if (!error && data) {
-    if (data.Prestamos)          document.getElementById('Prestamos').value = data.Prestamos;
-    if (data.matricula_prestamo) document.getElementById('matricula_prestamo').value = data.matricula_prestamo;
-    if (data.Vivienda_principal) document.getElementById('Vivienda_principal').value = data.Vivienda_principal;
-    if (data.Tarjeta_credito)    document.getElementById('Tarjeta_credito').value = data.Tarjeta_credito;
-    if (data.Otra)               document.getElementById('Otra').value = data.Otra;
+    // ?? 0 garantiza que si el valor es null/undefined se muestre 0
+    document.getElementById('Prestamos').value          = data.Prestamos          ?? 0;
+    document.getElementById('matricula_prestamo').value = data.matricula_prestamo ?? 0;
+    document.getElementById('Vivienda_principal').value = data.Vivienda_principal ?? 0;
+    document.getElementById('Tarjeta_credito').value    = data.Tarjeta_credito    ?? 0;
+    document.getElementById('Otra').value               = data.Otra               ?? 0;
   } else {
-    // Limpiar campos si no hay datos para ese mes/año
+    // No hay datos para ese mes/año — limpiar todos los campos a 0
     ['Prestamos', 'matricula_prestamo', 'Vivienda_principal', 'Tarjeta_credito', 'Otra'].forEach(id => {
-      document.getElementById(id).value = '';
+      document.getElementById(id).value = 0;
     });
   }
- 
-  // Limpiar otras deudas anteriores del DOM
+
+  // Limpiar otras deudas del DOM antes de cargar las nuevas
   document.getElementById('otras-deudas-container').innerHTML = '';
   otraDeudaCount = 0;
- 
-  // Cargar otras deudas dinámicas
+
+  // Cargar otras deudas dinámicas del mes/año seleccionado
   const { data: otras } = await db
     .from('otras_deudas')
     .select('*')
     .eq('email', user.email)
     .eq('mes', mes)
     .eq('anio', anio);
- 
+
   if (otras && otras.length > 0) {
     otras.forEach(otra => {
       otraDeudaCount++;
@@ -66,17 +67,17 @@ async function cargarDatos() {
       div.classList.add('extra-field');
       div.id = 'extra-' + otraDeudaCount;
       div.innerHTML = `
-<input type="text" placeholder="Descripción" id="extra-label-${otraDeudaCount}" value="${otra.nombre}">
-<div class="field-input-wrap">
-<span class="field-symbol">$</span>
-<input type="number" class="field-input" id="extra-val-${otraDeudaCount}" placeholder="0.00" min="0" step="0.01" value="${otra.monto}">
-</div>
-<button class="remove-btn" onclick="removeOtraDeuda(${otraDeudaCount})">✕</button>
+        <input type="text" placeholder="Descripción" id="extra-label-${otraDeudaCount}" value="${otra.nombre}">
+        <div class="field-input-wrap">
+          <span class="field-symbol">$</span>
+          <input type="number" class="field-input" id="extra-val-${otraDeudaCount}" placeholder="0.00" min="0" step="0.01" value="${otra.monto}">
+        </div>
+        <button class="remove-btn" onclick="removeOtraDeuda(${otraDeudaCount})">✕</button>
       `;
       container.appendChild(div);
     });
   }
- 
+
   calcularTotal();
 }
 
@@ -85,17 +86,16 @@ async function cargarDatos() {
 window.addEventListener('DOMContentLoaded', () => {
   const now = new Date();
   document.getElementById('month-select').value = now.getMonth();
-  document.getElementById('year-select').value = now.getFullYear();
-  calcularTotal();
+  document.getElementById('year-select').value  = now.getFullYear();
   cargarDatos();
 });
 
 function changeMonth(direction) {
   const monthSelect = document.getElementById('month-select');
-  const yearSelect = document.getElementById('year-select');
+  const yearSelect  = document.getElementById('year-select');
 
   let month = parseInt(monthSelect.value);
-  let year = parseInt(yearSelect.value);
+  let year  = parseInt(yearSelect.value);
 
   month += direction;
 
@@ -108,11 +108,13 @@ function changeMonth(direction) {
   }
 
   monthSelect.value = month;
-  yearSelect.value = year;
+  yearSelect.value  = year;
+
+  cargarDatos(); // carga los datos del mes/año nuevo
 }
 
 function onDateChange() {
-  calcularTotal();
+  cargarDatos(); // carga los datos cuando se usa el dropdown
 }
 
 
@@ -180,11 +182,11 @@ async function guardarDatos() {
     window.location.href = 'login.html';
     return;
   }
- 
+
   const email = user.email;
   const mes   = parseInt(document.getElementById('month-select').value) + 1;
   const anio  = parseInt(document.getElementById('year-select').value);
- 
+
   const datos = {
     email,
     mes,
@@ -196,40 +198,35 @@ async function guardarDatos() {
     Otra:               parseFloat(document.getElementById('Otra')?.value) || 0,
     Total_deudas:       parseFloat(document.getElementById('total-display')?.textContent.replace('$', '')) || 0
   };
- 
+
   const { error } = await db
     .from('deudas')
     .upsert(datos, { onConflict: 'email,mes,anio' });
- 
+
   if (error) {
     alert('Error al guardar: ' + error.message);
     return;
   }
- 
+
   // Borrar otras deudas de ese mes/año y guardar las nuevas
   await db.from('otras_deudas').delete()
     .eq('email', email)
     .eq('mes', mes)
     .eq('anio', anio);
- 
+
   const extraFields = document.querySelectorAll('.extra-field');
   for (const field of extraFields) {
-    const id = field.id.replace('extra-', '');
+    const id     = field.id.replace('extra-', '');
     const nombre = document.getElementById('extra-label-' + id)?.value || 'Otra deuda';
     const monto  = parseFloat(document.getElementById('extra-val-' + id)?.value) || 0;
- 
+
     if (monto > 0 || nombre.trim() !== '') {
       await db.from('otras_deudas').insert({ email, mes, anio, nombre, monto });
     }
   }
- 
+
   alert('¡Guardado exitosamente!');
   window.location.href = 'Home.html';
-}
-
-// Llama cargarDatos cuando el usuario cambia el mes o año
-function onDateChange() {
-  cargarDatos();
 }
 
 
