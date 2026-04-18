@@ -1,7 +1,7 @@
 /*
 Nombre: Jared Rodriguez & Jeramy Alejandrino
 Fecha de creación: 11 de abril de 2026
-Fecha de última edición: 11 de abril de 2026
+Fecha de última edición: 17 de abril de 2026
 */
 
 // ---- SUPABASE INITIALIZATION ----
@@ -16,34 +16,72 @@ const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 // ---- CARGAR DATOS AL ABRIR LA PÁGINA ----
 async function cargarDatos() {
   const { data: { user } } = await db.auth.getUser();
- 
   if (!user) {
     window.location.href = 'login.html';
     return;
   }
  
+  const mes = parseInt(document.getElementById('month-select').value) + 1;
+  const anio = parseInt(document.getElementById('year-select').value);
+ 
+  // Cargar campos fijos
   const { data, error } = await db
     .from('deudas')
     .select('*')
     .eq('email', user.email)
+    .eq('mes', mes)
+    .eq('anio', anio)
     .single();
  
-  if (error || !data) return; // si no hay datos guardados, no hace nada
+  if (!error && data) {
+    if (data.Prestamos)          document.getElementById('Prestamos').value = data.Prestamos;
+    if (data.matricula_prestamo) document.getElementById('matricula_prestamo').value = data.matricula_prestamo;
+    if (data.Vivienda_principal) document.getElementById('Vivienda_principal').value = data.Vivienda_principal;
+    if (data.Tarjeta_credito)    document.getElementById('Tarjeta_credito').value = data.Tarjeta_credito;
+    if (data.Otra)               document.getElementById('Otra').value = data.Otra;
+  } else {
+    // Limpiar campos si no hay datos para ese mes/año
+    ['Prestamos', 'matricula_prestamo', 'Vivienda_principal', 'Tarjeta_credito', 'Otra'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
  
-  // Llenar los campos con los datos guardados
-  if (data.Prestamos)          document.getElementById('Prestamos').value = data.Prestamos;
-  if (data.matricula_prestamo) document.getElementById('matricula_prestamo').value = data.matricula_prestamo;
-  if (data.Vivienda_principal) document.getElementById('Vivienda_principal').value = data.Vivienda_principal;
-  if (data.Tarjeta_credito)    document.getElementById('Tarjeta_credito').value = data.Tarjeta_credito;
-  if (data.Otra)               document.getElementById('Otra').value = data.Otra;
+  // Limpiar otras deudas anteriores del DOM
+  document.getElementById('otras-deudas-container').innerHTML = '';
+  otraDeudaCount = 0;
  
-  // Recalcular el total con los datos cargados
+  // Cargar otras deudas dinámicas
+  const { data: otras } = await db
+    .from('otras_deudas')
+    .select('*')
+    .eq('email', user.email)
+    .eq('mes', mes)
+    .eq('anio', anio);
+ 
+  if (otras && otras.length > 0) {
+    otras.forEach(otra => {
+      otraDeudaCount++;
+      const container = document.getElementById('otras-deudas-container');
+      const div = document.createElement('div');
+      div.classList.add('extra-field');
+      div.id = 'extra-' + otraDeudaCount;
+      div.innerHTML = `
+<input type="text" placeholder="Descripción" id="extra-label-${otraDeudaCount}" value="${otra.nombre}">
+<div class="field-input-wrap">
+<span class="field-symbol">$</span>
+<input type="number" class="field-input" id="extra-val-${otraDeudaCount}" placeholder="0.00" min="0" step="0.01" value="${otra.monto}">
+</div>
+<button class="remove-btn" onclick="removeOtraDeuda(${otraDeudaCount})">✕</button>
+      `;
+      container.appendChild(div);
+    });
+  }
+ 
   calcularTotal();
 }
 
 
 // ---- DATE SELECTOR ----
-// Set current month and year on load
 window.addEventListener('DOMContentLoaded', () => {
   const now = new Date();
   document.getElementById('month-select').value = now.getMonth();
@@ -77,8 +115,8 @@ function onDateChange() {
   calcularTotal();
 }
 
+
 // ---- TOTAL CALCULATOR ----
-// Reads all .field-input elements and sums them up
 function calcularTotal() {
   const inputs = document.querySelectorAll('.field-input');
   let total = 0;
@@ -100,6 +138,7 @@ document.addEventListener('input', (e) => {
     calcularTotal();
   }
 });
+
 
 // ---- OTRAS DEUDAS (extra fields) ----
 let otraDeudaCount = 0;
@@ -132,10 +171,10 @@ function removeOtraDeuda(id) {
   }
 }
 
+
 // ---- GUARDAR EN SUPABASE ----
 async function guardarDatos() {
   const { data: { user } } = await db.auth.getUser();
- 
   if (!user) {
     alert('No hay sesión activa. Por favor inicia sesión.');
     window.location.href = 'login.html';
@@ -143,40 +182,56 @@ async function guardarDatos() {
   }
  
   const email = user.email;
- 
-  // Sumar todas las "otras deudas" extras
-  let otraSum = 0;
-  const extraInputs = document.querySelectorAll('#otras-deudas-container .field-input');
-  extraInputs.forEach(input => {
-    const val = parseFloat(input.value);
-    if (!isNaN(val)) otraSum += val;
-  });
- 
-  // Sumar el campo fijo "Deuda médica" (Otra) también
-  const otraFija = parseFloat(document.getElementById('Otra')?.value) || 0;
-  const otraTotal = otraFija + otraSum;
+  const mes   = parseInt(document.getElementById('month-select').value) + 1;
+  const anio  = parseInt(document.getElementById('year-select').value);
  
   const datos = {
-    email: email,
+    email,
+    mes,
+    anio,
     Prestamos:          parseFloat(document.getElementById('Prestamos')?.value) || 0,
-	matricula_prestamo: parseFloat(document.getElementById('matricula_prestamo')?.value) || 0,
+    matricula_prestamo: parseFloat(document.getElementById('matricula_prestamo')?.value) || 0,
     Vivienda_principal: parseFloat(document.getElementById('Vivienda_principal')?.value) || 0,
     Tarjeta_credito:    parseFloat(document.getElementById('Tarjeta_credito')?.value) || 0,
-    Otra:               otraTotal,
+    Otra:               parseFloat(document.getElementById('Otra')?.value) || 0,
     Total_deudas:       parseFloat(document.getElementById('total-display')?.textContent.replace('$', '')) || 0
   };
  
   const { error } = await db
     .from('deudas')
-    .upsert(datos, { onConflict: 'email' });
+    .upsert(datos, { onConflict: 'email,mes,anio' });
  
   if (error) {
     alert('Error al guardar: ' + error.message);
-  } else {
-    alert('¡Guardado exitosamente!');
-    window.location.href = 'Home.html';
+    return;
   }
+ 
+  // Borrar otras deudas de ese mes/año y guardar las nuevas
+  await db.from('otras_deudas').delete()
+    .eq('email', email)
+    .eq('mes', mes)
+    .eq('anio', anio);
+ 
+  const extraFields = document.querySelectorAll('.extra-field');
+  for (const field of extraFields) {
+    const id = field.id.replace('extra-', '');
+    const nombre = document.getElementById('extra-label-' + id)?.value || 'Otra deuda';
+    const monto  = parseFloat(document.getElementById('extra-val-' + id)?.value) || 0;
+ 
+    if (monto > 0 || nombre.trim() !== '') {
+      await db.from('otras_deudas').insert({ email, mes, anio, nombre, monto });
+    }
+  }
+ 
+  alert('¡Guardado exitosamente!');
+  window.location.href = 'Home.html';
 }
+
+// Llama cargarDatos cuando el usuario cambia el mes o año
+function onDateChange() {
+  cargarDatos();
+}
+
 
 // ---- SIGN OUT ----
 async function handleSignOut() {
