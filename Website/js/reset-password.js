@@ -5,6 +5,34 @@ Fecha de última edición: 18 de abril de 2026
 */
 
 // ---- SUPABASE INITIALIZATION ----
+// Detectar si hay un token de recovery en la URL
+window.addEventListener('DOMContentLoaded', async () => {
+  const hash = window.location.hash;
+
+  // Si no hay token de recovery, redirigir al login
+  if (!hash || !hash.includes('type=recovery')) {
+    window.location.href = 'login.html';
+    return;
+  }
+
+  // Extraer el access_token del hash
+  const params = new URLSearchParams(hash.substring(1));
+  const accessToken  = params.get('access_token');
+  const refreshToken = params.get('refresh_token');
+
+  if (accessToken) {
+    // Establecer la sesión con el token del email
+    const { error } = await db.auth.setSession({
+      access_token:  accessToken,
+      refresh_token: refreshToken
+    });
+
+    if (error) {
+      alert('Link inválido o expirado. Por favor solicita uno nuevo.');
+      window.location.href = 'login.html';
+    }
+  }
+});
 const { createClient } = supabase;
 
 const SUPABASE_URL = 'https://ealjwyrdnljfidergbvg.supabase.co';
