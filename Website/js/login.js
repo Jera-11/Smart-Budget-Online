@@ -99,7 +99,7 @@ async function handleForgotPassword() {
   }
 
   const { error } = await db.auth.resetPasswordForEmail(email, {
-    redirectTo: 'https://smart-budget-online.vercel.app/'
+    redirectTo: 'https://smart-budget-online.vercel.app/reset-password.html'
   });
 
   if (error) {
