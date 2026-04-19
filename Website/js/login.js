@@ -89,3 +89,22 @@ async function handleRegister() {
     alert('¡Cuenta creada! Revisa tu email para confirmar.');
   }
 }
+//Funcion forgot password
+async function handleForgotPassword() {
+  const email = document.getElementById('email').value;
+
+  if (!email || !email.includes('@')) {
+    alert('Por favor entra tu email primero.');
+    return;
+  }
+
+  const { error } = await db.auth.resetPasswordForEmail(email, {
+    redirectTo: 'https://smart-budget-online.vercel.app/'
+  });
+
+  if (error) {
+    alert('Error: ' + error.message);
+  } else {
+    alert('¡Email enviado! Revisa tu bandeja de entrada para restablecer tu contraseña.');
+  }
+}
