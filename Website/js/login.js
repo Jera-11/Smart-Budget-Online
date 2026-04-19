@@ -55,19 +55,34 @@ async function handleSignIn() {
  
 // ---- SIGN UP (REGISTRARSE) ----
 async function handleRegister() {
-  const email = document.getElementById('email');
+  const email    = document.getElementById('email');
   const password = document.getElementById('password');
- 
+
   if (!email.value || !password.value) {
     alert('Por favor entra tu email y contraseña.');
     return;
   }
- 
+
+  // Validar reglas de contraseña
+  const pwd = password.value;
+  const tieneMinimo8    = pwd.length >= 8;
+  const tieneNumero     = /[0-9]/.test(pwd);
+  const tieneSimbolo    = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd);
+
+  if (!tieneMinimo8 || !tieneNumero || !tieneSimbolo) {
+    let mensaje = 'La contraseña debe tener:\n';
+    if (!tieneMinimo8) mensaje += '❌ Mínimo 8 caracteres\n';
+    if (!tieneNumero)  mensaje += '❌ Al menos un número\n';
+    if (!tieneSimbolo) mensaje += '❌ Al menos un símbolo (!@#$%...)\n';
+    alert(mensaje);
+    return;
+  }
+
   const { data, error } = await db.auth.signUp({
     email: email.value,
     password: password.value
   });
- 
+
   if (error) {
     alert('Error: ' + error.message);
   } else {
