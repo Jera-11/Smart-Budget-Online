@@ -1,0 +1,21 @@
+# Dependencies
+node_modules/
+.pnpm/
+
+# Build outputs
+dist/
+build/
+.next/
+.turbo/
+out/
+
+# Cache directories
+.cache/
+.vercel/
+.parcel-cache/
+*.tsbuildinfo
+
+# Temporary files
+.temp-*
+*.log
+*.tmp

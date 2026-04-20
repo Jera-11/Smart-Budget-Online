@@ -1,0 +1,16 @@
+{
+  "name": "smart-budget-online",
+  "version": "1.0.0",
+  "description": "Smart Budget Online - Personal Budget Management",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "node build-analytics.js"
+  },
+  "dependencies": {
+    "@vercel/analytics": "^1.1.1"
+  },
+  "devDependencies": {
+    "esbuild": "^0.19.0"
+  }
+}
