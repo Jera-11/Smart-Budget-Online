@@ -54,14 +54,16 @@ async function handleResetPassword() {
   const tieneMinimo8 = pwd.length >= 8;
   const tieneNumero  = /[0-9]/.test(pwd);
   const tieneSimbolo = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(pwd);
+  const tieneLetra = /[a-z]/.test(pwd);
 
-  if (!tieneMinimo8 || !tieneNumero || !tieneSimbolo) {
+  if (!tieneMinimo8 || !tieneNumero || !tieneSimbolo || !tieneLetra) {
     newPassword.classList.add('error');
     passwordError.classList.add('visible');
     passwordError.textContent = 
       (!tieneMinimo8 ? '❌ Mínimo 8 caracteres. ' : '') +
       (!tieneNumero  ? '❌ Al menos un número. '  : '') +
-      (!tieneSimbolo ? '❌ Al menos un símbolo.'  : '');
+      (!tieneSimbolo ? '❌ Al menos un símbolo.'  : '') +
+      (!tieneLetra   ? '❌ Al menos una letra. '  : '');
     valid = false;
   } else {
     newPassword.classList.remove('error');
