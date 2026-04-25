@@ -1,7 +1,7 @@
 /*
 Nombre: Jared Rodriguez & Jeramy Alejandrino
 Fecha de creación: 18 de abril de 2026
-Fecha de última edición: 18 de abril de 2026
+Fecha de última edición: 25 de abril de 2026
 */
 
 // ---- SUPABASE INITIALIZATION ----
@@ -12,7 +12,17 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
-// Helper: fetch total from a table for a given month/year
+
+// ---- DROPDOWN ----
+function toggleDropdown(id) {
+  const body  = document.getElementById('body-' + id);
+  const arrow = document.getElementById('arrow-' + id);
+  body.classList.toggle('open');
+  arrow.classList.toggle('open');
+}
+
+
+// ---- HELPER: fetch total from table ----
 async function fetchTotal(tabla, columnaTotal, email, mes, anio) {
   const { data, error } = await db
     .from(tabla)
@@ -26,18 +36,19 @@ async function fetchTotal(tabla, columnaTotal, email, mes, anio) {
   return parseFloat(data[columnaTotal]) || 0;
 }
 
-// Helper: format currency
+// ---- HELPER: format currency ----
 function fmt(num) {
   return '$' + num.toFixed(2);
 }
+
 
 // ---- CALCULAR ----
 async function calcular() {
   const { data: { user } } = await db.auth.getUser();
   if (!user) { window.location.href = 'login.html'; return; }
 
-  const mes  = parseInt(document.getElementById('month-select').value) + 1;
-  const anio = parseInt(document.getElementById('year-select').value);
+  const mes   = parseInt(document.getElementById('month-select').value) + 1;
+  const anio  = parseInt(document.getElementById('year-select').value);
   const email = user.email;
 
   // Fetch all totals in parallel
@@ -63,31 +74,65 @@ async function calcular() {
     fetchTotal('ahorros',        'Total_ahorros',  email, mes, anio),
   ]);
 
-  // Update table rows
-  document.getElementById('r-ingresos').textContent   = fmt(totalIngresos);
-  document.getElementById('r-deudas').textContent     = fmt(totalDeudas);
-  document.getElementById('r-hogar').textContent      = fmt(totalHogar);
-  document.getElementById('r-transp').textContent     = fmt(totalTransp);
-  document.getElementById('r-salud').textContent      = fmt(totalSalud);
-  document.getElementById('r-alimentos').textContent  = fmt(totalAlimentos);
-  document.getElementById('r-familia').textContent    = fmt(totalFamilia);
-  document.getElementById('r-proteccion').textContent = fmt(totalProteccion);
-  document.getElementById('r-ahorros').textContent    = fmt(totalAhorros);
+  // Update main rows
+  document.getElementById('r-ingresos').textContent  = fmt(totalIngresos);
+  document.getElementById('r-deudas').textContent    = fmt(totalDeudas);
+  document.getElementById('r-hogar').textContent     = fmt(totalHogar);
+  document.getElementById('r-transp').textContent    = fmt(totalTransp);
+  document.getElementById('r-salud').textContent     = fmt(totalSalud);
+  document.getElementById('r-alimentos').textContent = fmt(totalAlimentos);
+  document.getElementById('r-familia').textContent   = fmt(totalFamilia);
+  document.getElementById('r-proteccion').textContent= fmt(totalProteccion);
+  document.getElementById('r-ahorros').textContent   = fmt(totalAhorros);
 
-  // Calculate final result
-  const totalGastos = totalDeudas + totalHogar + totalTransp + totalSalud +
+  // Total gastos
+  const totalGastos = totalHogar + totalTransp + totalSalud +
                       totalAlimentos + totalFamilia + totalProteccion + totalAhorros;
+  document.getElementById('r-gastos-total').textContent = fmt(totalGastos);
 
-  const disponible = totalIngresos - totalGastos;
+  // ---- DEUDAS CAMPOS INDIVIDUALES ----
+  const { data: deudaData } = await db
+    .from('deudas')
+    .select('*')
+    .eq('email', email)
+    .eq('mes', mes)
+    .eq('anio', anio)
+    .single();
 
-  // Update result card
+  if (deudaData) {
+    document.getElementById('r-prestamos').textContent = fmt(deudaData.Prestamos          ?? 0);
+    document.getElementById('r-matricula').textContent = fmt(deudaData.matricula_prestamo  ?? 0);
+    document.getElementById('r-vivienda').textContent  = fmt(deudaData.Vivienda_principal  ?? 0);
+    document.getElementById('r-tarjeta').textContent   = fmt(deudaData.Tarjeta_credito     ?? 0);
+    document.getElementById('r-otra').textContent      = fmt(deudaData.Otra                ?? 0);
+  }
+
+  // Otras deudas dinámicas
+  const { data: otrasDeudas } = await db
+    .from('otras_deudas')
+    .select('*')
+    .eq('email', email)
+    .eq('mes', mes)
+    .eq('anio', anio);
+
+  const otrasContainer = document.getElementById('r-otras-deudas-container');
+  otrasContainer.innerHTML = '';
+  if (otrasDeudas && otrasDeudas.length > 0) {
+    otrasDeudas.forEach(otra => {
+      const div = document.createElement('div');
+      div.classList.add('resumen-row', 'negative');
+      div.innerHTML = `<span>${otra.nombre}</span><span>${fmt(parseFloat(otra.monto) || 0)}</span>`;
+      otrasContainer.appendChild(div);
+    });
+  }
+
+  // ---- RESULTADO FINAL ----
+  const disponible = totalIngresos - totalDeudas - totalGastos;
+
   const card   = document.getElementById('resultado-card');
   const amount = document.getElementById('resultado-amount');
   const sub    = document.getElementById('resultado-sub');
 
-  amount.textContent = fmt(Math.abs(disponible));
-
-  // Remove previous color classes
   card.classList.remove('verde', 'rojo', 'amarillo');
   amount.classList.remove('verde', 'rojo', 'amarillo');
 
@@ -108,6 +153,7 @@ async function calcular() {
     sub.textContent = 'Tus ingresos y gastos están exactamente iguales.';
   }
 }
+
 
 // ---- DATE SELECTOR ----
 window.addEventListener('DOMContentLoaded', () => {
@@ -136,6 +182,7 @@ function changeMonth(direction) {
 }
 
 function onDateChange() { calcular(); }
+
 
 // ---- SIGN OUT ----
 async function handleSignOut() {
