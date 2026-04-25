@@ -65,51 +65,51 @@ Fecha de última edición: 19 de abril de 2026
     </div>
 
     <!-- RESUMEN TABLE -->
-    <div class="resumen-table">
+<div class="resumen-table">
 
-      <div class="resumen-section-title">📈 Ingresos</div>
-      <div class="resumen-row positive">
-        <span>Total Ingresos</span>
-        <span id="r-ingresos">$0.00</span>
-      </div>
+  <!-- INGRESOS -->
+  <div class="resumen-section-title">📈 Ingresos</div>
+  <div class="resumen-row positive">
+    <span>Total Ingresos</span>
+    <span id="r-ingresos">$0.00</span>
+  </div>
 
-      <div class="resumen-section-title">💳 Deudas</div>
-      <div class="resumen-row negative">
-        <span>Total Deudas</span>
-        <span id="r-deudas">$0.00</span>
-      </div>
+  <!-- DEUDAS DROPDOWN -->
+  <div class="resumen-section-title dropdown-header" onclick="toggleDropdown('deudas-body')">
+    💳 Deudas <span class="dropdown-arrow" id="arrow-deudas">▶</span>
+  </div>
+  <div id="deudas-body" class="dropdown-body">
+    <div class="resumen-row negative"><span>Préstamo Personal</span><span id="r-prestamos">$0.00</span></div>
+    <div class="resumen-row negative"><span>Préstamo Estudiantil</span><span id="r-matricula">$0.00</span></div>
+    <div class="resumen-row negative"><span>Hipoteca / Vivienda</span><span id="r-vivienda">$0.00</span></div>
+    <div class="resumen-row negative"><span>Tarjeta de Crédito</span><span id="r-tarjeta">$0.00</span></div>
+    <div class="resumen-row negative"><span>Deuda Médica / Otra</span><span id="r-otra">$0.00</span></div>
+    <div class="resumen-row negative" id="r-otras-deudas-container"></div>
+  </div>
+  <div class="resumen-row negative resumen-subtotal">
+    <span>Total Deudas</span>
+    <span id="r-deudas">$0.00</span>
+  </div>
 
-      <div class="resumen-section-title">💸 Gastos</div>
-      <div class="resumen-row negative">
-        <span>Gastos del Hogar</span>
-        <span id="r-hogar">$0.00</span>
-      </div>
-      <div class="resumen-row negative">
-        <span>Transportación</span>
-        <span id="r-transp">$0.00</span>
-      </div>
-      <div class="resumen-row negative">
-        <span>Salud</span>
-        <span id="r-salud">$0.00</span>
-      </div>
-      <div class="resumen-row negative">
-        <span>Alimentos</span>
-        <span id="r-alimentos">$0.00</span>
-      </div>
-      <div class="resumen-row negative">
-        <span>Familia</span>
-        <span id="r-familia">$0.00</span>
-      </div>
-      <div class="resumen-row negative">
-        <span>Protección / Seguros</span>
-        <span id="r-proteccion">$0.00</span>
-      </div>
-      <div class="resumen-row negative">
-        <span>Ahorros</span>
-        <span id="r-ahorros">$0.00</span>
-      </div>
+  <!-- GASTOS DROPDOWN -->
+  <div class="resumen-section-title dropdown-header" onclick="toggleDropdown('gastos-body')">
+    💸 Gastos <span class="dropdown-arrow" id="arrow-gastos">▶</span>
+  </div>
+  <div id="gastos-body" class="dropdown-body">
+    <div class="resumen-row negative"><span>Gastos del Hogar</span><span id="r-hogar">$0.00</span></div>
+    <div class="resumen-row negative"><span>Transportación</span><span id="r-transp">$0.00</span></div>
+    <div class="resumen-row negative"><span>Salud</span><span id="r-salud">$0.00</span></div>
+    <div class="resumen-row negative"><span>Alimentos</span><span id="r-alimentos">$0.00</span></div>
+    <div class="resumen-row negative"><span>Familia</span><span id="r-familia">$0.00</span></div>
+    <div class="resumen-row negative"><span>Protección / Seguros</span><span id="r-proteccion">$0.00</span></div>
+    <div class="resumen-row negative"><span>Ahorros</span><span id="r-ahorros">$0.00</span></div>
+  </div>
+  <div class="resumen-row negative resumen-subtotal">
+    <span>Total Gastos</span>
+    <span id="r-gastos-total">$0.00</span>
+  </div>
 
-    </div>
+</div>
 
     <!-- RESULTADO FINAL -->
     <div class="resultado-card" id="resultado-card">
