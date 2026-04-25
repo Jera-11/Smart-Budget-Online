@@ -12,6 +12,18 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
 
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+// Store real values globally so planeado tab can use them
+let realValues = {};
+
+// ---- TABS ----
+function switchTab(tab) {
+  document.getElementById('section-resumen').style.display  = tab === 'resumen'  ? 'block' : 'none';
+  document.getElementById('section-planeado').style.display = tab === 'planeado' ? 'block' : 'none';
+  document.getElementById('tab-resumen').classList.toggle('active',  tab === 'resumen');
+  document.getElementById('tab-planeado').classList.toggle('active', tab === 'planeado');
+
+  if (tab === 'planeado') actualizarDiferencias();
+}
 
 // ---- DROPDOWN ----
 function toggleDropdown(id) {
@@ -20,7 +32,6 @@ function toggleDropdown(id) {
   body.classList.toggle('open');
   arrow.classList.toggle('open');
 }
-
 
 // ---- HELPER: fetch total from table ----
 async function fetchTotal(tabla, columnaTotal, email, mes, anio) {
@@ -31,7 +42,6 @@ async function fetchTotal(tabla, columnaTotal, email, mes, anio) {
     .eq('mes', mes)
     .eq('anio', anio)
     .single();
-
   if (error || !data) return 0;
   return parseFloat(data[columnaTotal]) || 0;
 }
@@ -41,8 +51,7 @@ function fmt(num) {
   return '$' + num.toFixed(2);
 }
 
-
-// ---- CALCULAR ----
+// ---- CALCULAR RESUMEN ----
 async function calcular() {
   const { data: { user } } = await db.auth.getUser();
   if (!user) { window.location.href = 'login.html'; return; }
@@ -51,17 +60,9 @@ async function calcular() {
   const anio  = parseInt(document.getElementById('year-select').value);
   const email = user.email;
 
-  // Fetch all totals in parallel
   const [
-    totalIngresos,
-    totalDeudas,
-    totalHogar,
-    totalTransp,
-    totalSalud,
-    totalAlimentos,
-    totalFamilia,
-    totalProteccion,
-    totalAhorros
+    totalIngresos, totalDeudas, totalHogar, totalTransp,
+    totalSalud, totalAlimentos, totalFamilia, totalProteccion, totalAhorros
   ] = await Promise.all([
     fetchTotal('ingresos',       'Total_ingresos', email, mes, anio),
     fetchTotal('deudas',         'Total_deudas',   email, mes, anio),
@@ -74,46 +75,43 @@ async function calcular() {
     fetchTotal('ahorros',        'Total_ahorros',  email, mes, anio),
   ]);
 
-  // Update main rows
-  document.getElementById('r-ingresos').textContent  = fmt(totalIngresos);
-  document.getElementById('r-deudas').textContent    = fmt(totalDeudas);
-  document.getElementById('r-hogar').textContent     = fmt(totalHogar);
-  document.getElementById('r-transp').textContent    = fmt(totalTransp);
-  document.getElementById('r-salud').textContent     = fmt(totalSalud);
-  document.getElementById('r-alimentos').textContent = fmt(totalAlimentos);
-  document.getElementById('r-familia').textContent   = fmt(totalFamilia);
-  document.getElementById('r-proteccion').textContent= fmt(totalProteccion);
-  document.getElementById('r-ahorros').textContent   = fmt(totalAhorros);
+  // Store for planeado tab
+  realValues = {
+    ingresos: totalIngresos, deudas: totalDeudas, hogar: totalHogar,
+    transp: totalTransp, salud: totalSalud, alimentos: totalAlimentos,
+    familia: totalFamilia, proteccion: totalProteccion, ahorros: totalAhorros
+  };
 
-  // Total gastos
+  // Update resumen rows
+  document.getElementById('r-ingresos').textContent   = fmt(totalIngresos);
+  document.getElementById('r-deudas').textContent     = fmt(totalDeudas);
+  document.getElementById('r-hogar').textContent      = fmt(totalHogar);
+  document.getElementById('r-transp').textContent     = fmt(totalTransp);
+  document.getElementById('r-salud').textContent      = fmt(totalSalud);
+  document.getElementById('r-alimentos').textContent  = fmt(totalAlimentos);
+  document.getElementById('r-familia').textContent    = fmt(totalFamilia);
+  document.getElementById('r-proteccion').textContent = fmt(totalProteccion);
+  document.getElementById('r-ahorros').textContent    = fmt(totalAhorros);
+
   const totalGastos = totalHogar + totalTransp + totalSalud +
                       totalAlimentos + totalFamilia + totalProteccion + totalAhorros;
   document.getElementById('r-gastos-total').textContent = fmt(totalGastos);
 
-  // ---- DEUDAS CAMPOS INDIVIDUALES ----
-  const { data: deudaData } = await db
-    .from('deudas')
-    .select('*')
-    .eq('email', email)
-    .eq('mes', mes)
-    .eq('anio', anio)
-    .single();
+  // Deudas campos individuales
+  const { data: deudaData } = await db.from('deudas').select('*')
+    .eq('email', email).eq('mes', mes).eq('anio', anio).single();
 
   if (deudaData) {
-    document.getElementById('r-prestamos').textContent = fmt(deudaData.Prestamos          ?? 0);
-    document.getElementById('r-matricula').textContent = fmt(deudaData.matricula_prestamo  ?? 0);
-    document.getElementById('r-vivienda').textContent  = fmt(deudaData.Vivienda_principal  ?? 0);
-    document.getElementById('r-tarjeta').textContent   = fmt(deudaData.Tarjeta_credito     ?? 0);
-    document.getElementById('r-otra').textContent      = fmt(deudaData.Otra                ?? 0);
+    document.getElementById('r-prestamos').textContent = fmt(deudaData.Prestamos         ?? 0);
+    document.getElementById('r-matricula').textContent = fmt(deudaData.matricula_prestamo ?? 0);
+    document.getElementById('r-vivienda').textContent  = fmt(deudaData.Vivienda_principal ?? 0);
+    document.getElementById('r-tarjeta').textContent   = fmt(deudaData.Tarjeta_credito    ?? 0);
+    document.getElementById('r-otra').textContent      = fmt(deudaData.Otra               ?? 0);
   }
 
   // Otras deudas dinámicas
-  const { data: otrasDeudas } = await db
-    .from('otras_deudas')
-    .select('*')
-    .eq('email', email)
-    .eq('mes', mes)
-    .eq('anio', anio);
+  const { data: otrasDeudas } = await db.from('otras_deudas').select('*')
+    .eq('email', email).eq('mes', mes).eq('anio', anio);
 
   const otrasContainer = document.getElementById('r-otras-deudas-container');
   otrasContainer.innerHTML = '';
@@ -126,9 +124,8 @@ async function calcular() {
     });
   }
 
-  // ---- RESULTADO FINAL ----
+  // Resultado final
   const disponible = totalIngresos - totalDeudas - totalGastos;
-
   const card   = document.getElementById('resultado-card');
   const amount = document.getElementById('resultado-amount');
   const sub    = document.getElementById('resultado-sub');
@@ -137,23 +134,133 @@ async function calcular() {
   amount.classList.remove('verde', 'rojo', 'amarillo');
 
   if (disponible > 0) {
-    card.classList.add('verde');
-    amount.classList.add('verde');
+    card.classList.add('verde'); amount.classList.add('verde');
     amount.textContent = fmt(disponible);
     sub.textContent = '¡Tienes dinero disponible este mes! 🎉';
   } else if (disponible < 0) {
-    card.classList.add('rojo');
-    amount.classList.add('rojo');
+    card.classList.add('rojo'); amount.classList.add('rojo');
     amount.textContent = '-' + fmt(Math.abs(disponible));
     sub.textContent = 'Tus gastos superan tus ingresos este mes. ⚠️';
   } else {
-    card.classList.add('amarillo');
-    amount.classList.add('amarillo');
+    card.classList.add('amarillo'); amount.classList.add('amarillo');
     amount.textContent = fmt(0);
     sub.textContent = 'Tus ingresos y gastos están exactamente iguales.';
   }
+
+  // Load planeado values
+  await cargarPlaneado(email, mes, anio);
+
+  // Update real column in planeado tab
+  actualizarRealEnPlan();
 }
 
+// ---- CARGAR PLANEADO ----
+async function cargarPlaneado(email, mes, anio) {
+  const { data, error } = await db.from('presupuesto_planeado').select('*')
+    .eq('email', email).eq('mes', mes).eq('anio', anio).single();
+
+  if (!error && data) {
+    document.getElementById('p-ingresos').value   = data.plan_ingresos   ?? '';
+    document.getElementById('p-deudas').value     = data.plan_deudas     ?? '';
+    document.getElementById('p-hogar').value      = data.plan_hogar      ?? '';
+    document.getElementById('p-transp').value     = data.plan_transp     ?? '';
+    document.getElementById('p-salud').value      = data.plan_salud      ?? '';
+    document.getElementById('p-alimentos').value  = data.plan_alimentos  ?? '';
+    document.getElementById('p-familia').value    = data.plan_familia    ?? '';
+    document.getElementById('p-proteccion').value = data.plan_proteccion ?? '';
+    document.getElementById('p-ahorros').value    = data.plan_ahorros    ?? '';
+  } else {
+    ['p-ingresos','p-deudas','p-hogar','p-transp','p-salud',
+     'p-alimentos','p-familia','p-proteccion','p-ahorros'].forEach(id => {
+      document.getElementById(id).value = '';
+    });
+  }
+}
+
+// ---- ACTUALIZAR COLUMNA REAL EN PLAN TAB ----
+function actualizarRealEnPlan() {
+  const map = {
+    'pr-ingresos':   realValues.ingresos,
+    'pr-deudas':     realValues.deudas,
+    'pr-hogar':      realValues.hogar,
+    'pr-transp':     realValues.transp,
+    'pr-salud':      realValues.salud,
+    'pr-alimentos':  realValues.alimentos,
+    'pr-familia':    realValues.familia,
+    'pr-proteccion': realValues.proteccion,
+    'pr-ahorros':    realValues.ahorros,
+  };
+  Object.entries(map).forEach(([id, val]) => {
+    document.getElementById(id).textContent = fmt(val || 0);
+  });
+}
+
+// ---- CALCULAR DIFERENCIAS ----
+function actualizarDiferencias() {
+  actualizarRealEnPlan();
+
+  const categorias = ['ingresos','deudas','hogar','transp','salud','alimentos','familia','proteccion','ahorros'];
+
+  categorias.forEach(cat => {
+    const planeado = parseFloat(document.getElementById('p-' + cat)?.value) || 0;
+    const real     = realValues[cat] || 0;
+    const diff     = planeado - real;
+    const el       = document.getElementById('pd-' + cat);
+
+    if (planeado === 0) {
+      el.textContent = '—';
+      el.className = 'plan-diff neutro';
+    } else if (diff >= 0) {
+      el.textContent = '+' + fmt(diff);
+      // For ingresos, positive diff (earned more than planned) is good
+      // For gastos/deudas, positive diff (spent less than planned) is good
+      el.className = 'plan-diff positivo';
+    } else {
+      el.textContent = '-' + fmt(Math.abs(diff));
+      el.className = 'plan-diff negativo';
+    }
+  });
+}
+
+// Auto-update differences when user types
+document.addEventListener('input', (e) => {
+  if (e.target.classList.contains('plan-input')) {
+    actualizarDiferencias();
+  }
+});
+
+// ---- GUARDAR PLANEADO ----
+async function guardarPlaneado() {
+  const { data: { user } } = await db.auth.getUser();
+  if (!user) { alert('No hay sesión activa.'); window.location.href = 'login.html'; return; }
+
+  const email = user.email;
+  const mes   = parseInt(document.getElementById('month-select').value) + 1;
+  const anio  = parseInt(document.getElementById('year-select').value);
+
+  const datos = {
+    email, mes, anio,
+    plan_ingresos:   parseFloat(document.getElementById('p-ingresos')?.value)   || 0,
+    plan_deudas:     parseFloat(document.getElementById('p-deudas')?.value)     || 0,
+    plan_hogar:      parseFloat(document.getElementById('p-hogar')?.value)      || 0,
+    plan_transp:     parseFloat(document.getElementById('p-transp')?.value)     || 0,
+    plan_salud:      parseFloat(document.getElementById('p-salud')?.value)      || 0,
+    plan_alimentos:  parseFloat(document.getElementById('p-alimentos')?.value)  || 0,
+    plan_familia:    parseFloat(document.getElementById('p-familia')?.value)    || 0,
+    plan_proteccion: parseFloat(document.getElementById('p-proteccion')?.value) || 0,
+    plan_ahorros:    parseFloat(document.getElementById('p-ahorros')?.value)    || 0,
+  };
+
+  const { error } = await db.from('presupuesto_planeado')
+    .upsert(datos, { onConflict: 'email,mes,anio' });
+
+  if (error) {
+    alert('Error al guardar: ' + error.message);
+  } else {
+    alert('¡Presupuesto planeado guardado!');
+    actualizarDiferencias();
+  }
+}
 
 // ---- DATE SELECTOR ----
 window.addEventListener('DOMContentLoaded', () => {
@@ -166,23 +273,17 @@ window.addEventListener('DOMContentLoaded', () => {
 function changeMonth(direction) {
   const monthSelect = document.getElementById('month-select');
   const yearSelect  = document.getElementById('year-select');
-
   let month = parseInt(monthSelect.value);
   let year  = parseInt(yearSelect.value);
-
   month += direction;
-
   if (month < 0) { month = 11; year -= 1; }
   else if (month > 11) { month = 0; year += 1; }
-
   monthSelect.value = month;
   yearSelect.value  = year;
-
   calcular();
 }
 
 function onDateChange() { calcular(); }
-
 
 // ---- SIGN OUT ----
 async function handleSignOut() {
