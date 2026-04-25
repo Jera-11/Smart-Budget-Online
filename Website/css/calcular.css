@@ -45,6 +45,52 @@
   color: var(--accent-red);
 }
 
+.resumen-subtotal {
+  background: var(--bg);
+  font-weight: 700;
+  border-top: 2px solid var(--border);
+}
+
+/* DROPDOWN */
+.dropdown-header {
+  cursor: pointer;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  user-select: none;
+  transition: opacity 0.2s;
+}
+
+.dropdown-header:hover {
+  opacity: 0.85;
+}
+
+.dropdown-arrow {
+  font-size: 0.75rem;
+  transition: transform 0.25s ease;
+  display: inline-block;
+}
+
+.dropdown-arrow.open {
+  transform: rotate(90deg);
+}
+
+.dropdown-body {
+  display: none;
+  border-bottom: 1px solid var(--border);
+}
+
+.dropdown-body.open {
+  display: block;
+}
+
+/* Indent the individual fields inside dropdown */
+.dropdown-body .resumen-row {
+  padding-left: 2rem;
+  background: rgba(0,0,0,0.015);
+  font-size: 0.85rem;
+}
+
 /* RESULTADO FINAL */
 .resultado-card {
   background: var(--surface);
@@ -54,7 +100,7 @@
   text-align: center;
   margin-bottom: 1.5rem;
   box-shadow: var(--shadow);
-  transition: border-color 0.3s;
+  transition: border-color 0.3s, background 0.3s;
 }
 
 .resultado-card.verde {
@@ -90,8 +136,8 @@
   transition: color 0.3s;
 }
 
-.resultado-amount.verde { color: var(--accent-green); }
-.resultado-amount.rojo  { color: var(--accent-red); }
+.resultado-amount.verde    { color: var(--accent-green); }
+.resultado-amount.rojo     { color: var(--accent-red); }
 .resultado-amount.amarillo { color: var(--accent-yellow); }
 
 .resultado-sub {
