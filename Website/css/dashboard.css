@@ -1,6 +1,5 @@
 /* dashboard.css */
 
-/* PAGE HEADER with date selector inline */
 .page-header {
   display: flex;
   justify-content: space-between;
@@ -29,7 +28,7 @@
   font-family: 'DM Sans', sans-serif;
 }
 
-/* ===== SECCIÓN 1: SUMMARY CARDS ===== */
+/* ===== SUMMARY CARDS ===== */
 .summary-cards {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -54,9 +53,9 @@
   box-shadow: var(--shadow-hover);
 }
 
-.summary-card.green { border-left: 4px solid var(--accent-green); }
-.summary-card.red   { border-left: 4px solid var(--accent-red); }
-.summary-card.yellow{ border-left: 4px solid var(--accent-yellow); }
+.summary-card.green  { border-left: 4px solid var(--accent-green); }
+.summary-card.red    { border-left: 4px solid var(--accent-red); }
+.summary-card.yellow { border-left: 4px solid var(--accent-yellow); }
 
 .card-icon { font-size: 1.75rem; }
 
@@ -80,7 +79,51 @@
 .card-amount.red    { color: var(--accent-red); }
 .card-amount.yellow { color: var(--accent-yellow); }
 
-/* ===== SECCIÓN 2: PROGRESS BARS ===== */
+/* ===== CHARTS ===== */
+.charts-row {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.chart-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+}
+
+.chart-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.2rem;
+}
+
+.chart-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.chart-wrap {
+  position: relative;
+  height: 240px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.chart-empty {
+  text-align: center;
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  padding: 2rem 0;
+}
+
+/* ===== PROGRESS BARS ===== */
 .progress-list {
   background: var(--surface);
   border: 1.5px solid var(--border);
@@ -115,11 +158,7 @@
   color: var(--text-muted);
 }
 
-.progress-amounts span {
-  font-weight: 700;
-}
-
-.progress-amounts .real-amount { color: var(--text); }
+.progress-amounts .real-amount { color: var(--text); font-weight: 700; }
 
 .progress-bar-bg {
   width: 100%;
@@ -132,7 +171,7 @@
 .progress-bar-fill {
   height: 100%;
   border-radius: 99px;
-  transition: width 0.5s ease;
+  transition: width 0.6s ease;
   background: var(--accent-green);
 }
 
@@ -145,7 +184,7 @@
   font-style: italic;
 }
 
-/* ===== SECCIÓN 3: ACTIVIDAD RECIENTE ===== */
+/* ===== ACTIVIDAD RECIENTE ===== */
 .activity-list {
   background: var(--surface);
   border: 1.5px solid var(--border);
@@ -161,10 +200,10 @@
   padding: 0.85rem 1.25rem;
   border-bottom: 1px solid var(--border);
   transition: background 0.15s;
+  cursor: pointer;
 }
 
 .activity-item:last-child { border-bottom: none; }
-
 .activity-item:hover { background: var(--bg); }
 
 .activity-left {
@@ -173,23 +212,10 @@
   gap: 0.75rem;
 }
 
-.activity-icon {
-  font-size: 1.3rem;
-  width: 2.2rem;
-  text-align: center;
-}
+.activity-icon { font-size: 1.3rem; width: 2.2rem; text-align: center; }
 
-.activity-name {
-  font-size: 0.875rem;
-  font-weight: 600;
-  color: var(--text);
-}
-
-.activity-sub {
-  font-size: 0.75rem;
-  color: var(--text-muted);
-  margin-top: 0.1rem;
-}
+.activity-name { font-size: 0.875rem; font-weight: 600; color: var(--text); }
+.activity-sub  { font-size: 0.75rem; color: var(--text-muted); margin-top: 0.1rem; }
 
 .activity-amount {
   font-family: 'DM Mono', monospace;
@@ -207,7 +233,7 @@
   font-size: 0.875rem;
 }
 
-/* ===== SECCIÓN 4: COMPARACIÓN MES ANTERIOR ===== */
+/* ===== COMPARACIÓN ===== */
 .comparison-grid {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -259,18 +285,17 @@
   font-weight: 700;
 }
 
-.comparison-diff span:last-child {
-  font-family: 'DM Mono', monospace;
-}
+.comparison-diff span:last-child { font-family: 'DM Mono', monospace; }
 
 .diff-green  { color: var(--accent-green); }
 .diff-red    { color: var(--accent-red); }
 .diff-yellow { color: var(--accent-yellow); }
 
-/* RESPONSIVE */
+/* ===== RESPONSIVE ===== */
 @media (max-width: 768px) {
-  .summary-cards    { grid-template-columns: repeat(2, 1fr); }
-  .comparison-grid  { grid-template-columns: 1fr; }
+  .summary-cards   { grid-template-columns: repeat(2, 1fr); }
+  .charts-row      { grid-template-columns: 1fr; }
+  .comparison-grid { grid-template-columns: 1fr; }
 }
 
 @media (max-width: 480px) {
