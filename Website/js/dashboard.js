@@ -1,7 +1,7 @@
 /*
 Nombre: Jared Rodriguez & Jeramy Alejandrino
 Fecha de creación: 25 de abril de 2026
-Fecha de última edición: 25 de abril de 2026
+Fecha de última edición: 26 de abril de 2026
 */
 
 // ---- SUPABASE INITIALIZATION ----
@@ -11,6 +11,10 @@ const SUPABASE_URL = 'https://ealjwyrdnljfidergbvg.supabase.co';
 const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImVhbGp3eXJkbmxqZmlkZXJnYnZnIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzMwMTc1MDcsImV4cCI6MjA4ODU5MzUwN30.f6MvQTBpX7C9VzLIm6Q5YfIvRMqvuBMdoNDOL4zYeqM';
 
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+
+// Chart instances (kept to destroy before re-rendering)
+let donaChartInstance   = null;
+let barrasChartInstance = null;
 
 // ---- HELPERS ----
 function fmt(num) { return '$' + (num || 0).toFixed(2); }
@@ -59,7 +63,7 @@ async function cargarDashboard() {
   const saludo = hora < 12 ? 'Buenos días' : hora < 18 ? 'Buenas tardes' : 'Buenas noches';
   document.getElementById('dash-greeting').textContent = `${saludo}, ${email.split('@')[0]} 👋`;
 
-  // Fetch all current month totals in parallel
+  // Fetch all totals
   const [
     totalIngresos, totalDeudas, totalHogar, totalTransp,
     totalSalud, totalAlimentos, totalFamilia, totalProteccion, totalAhorros
@@ -75,15 +79,14 @@ async function cargarDashboard() {
     fetchTotal('ahorros',        'Total_ahorros',  email, mes, anio),
   ]);
 
-  const totalGastos   = totalHogar + totalTransp + totalSalud + totalAlimentos +
-                        totalFamilia + totalProteccion + totalAhorros;
-  const disponible    = totalIngresos - totalDeudas - totalGastos;
+  const totalGastos = totalHogar + totalTransp + totalSalud +
+                      totalAlimentos + totalFamilia + totalProteccion + totalAhorros;
+  const disponible  = totalIngresos - totalDeudas - totalGastos;
 
   // ===== SECCIÓN 1: SUMMARY CARDS =====
   document.getElementById('d-ingresos').textContent = fmt(totalIngresos);
   document.getElementById('d-gastos').textContent   = fmt(totalGastos);
   document.getElementById('d-deudas').textContent   = fmt(totalDeudas);
-  document.getElementById('d-disponible').textContent = fmt(Math.abs(disponible));
 
   const dispEl   = document.getElementById('d-disponible');
   const dispCard = document.getElementById('disponible-card');
@@ -98,9 +101,117 @@ async function cargarDashboard() {
     dispEl.textContent = '-' + fmt(Math.abs(disponible));
   } else {
     dispCard.classList.add('yellow'); dispEl.classList.add('yellow');
+    dispEl.textContent = fmt(0);
   }
 
-  // ===== SECCIÓN 2: PROGRESS BARS =====
+  // ===== SECCIÓN 2: GRÁFICAS =====
+  const categoriasDona = [
+    { nombre: 'Hogar',       valor: totalHogar },
+    { nombre: 'Transp.',     valor: totalTransp },
+    { nombre: 'Salud',       valor: totalSalud },
+    { nombre: 'Alimentos',   valor: totalAlimentos },
+    { nombre: 'Familia',     valor: totalFamilia },
+    { nombre: 'Protección',  valor: totalProteccion },
+    { nombre: 'Ahorros',     valor: totalAhorros },
+    { nombre: 'Deudas',      valor: totalDeudas },
+  ].filter(c => c.valor > 0);
+
+  // Destroy previous charts if they exist
+  if (donaChartInstance)   { donaChartInstance.destroy();   donaChartInstance = null; }
+  if (barrasChartInstance) { barrasChartInstance.destroy(); barrasChartInstance = null; }
+
+  // Dona chart
+  const donaCanvas = document.getElementById('donaChart');
+  const donaEmpty  = document.getElementById('dona-empty');
+
+  if (categoriasDona.length === 0) {
+    donaCanvas.style.display = 'none';
+    donaEmpty.style.display  = 'block';
+  } else {
+    donaCanvas.style.display = 'block';
+    donaEmpty.style.display  = 'none';
+
+    const colores = [
+      '#2d6a4f', '#c1121f', '#f4a261', '#4361ee',
+      '#7209b7', '#3a0ca3', '#f72585', '#4cc9f0'
+    ];
+
+    donaChartInstance = new Chart(donaCanvas, {
+      type: 'doughnut',
+      data: {
+        labels: categoriasDona.map(c => c.nombre),
+        datasets: [{
+          data: categoriasDona.map(c => c.valor),
+          backgroundColor: colores.slice(0, categoriasDona.length),
+          borderWidth: 2,
+          borderColor: '#ffffff',
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        cutout: '65%',
+        plugins: {
+          legend: {
+            position: 'bottom',
+            labels: {
+              font: { family: 'DM Sans', size: 11 },
+              padding: 10,
+              boxWidth: 12,
+            }
+          },
+          tooltip: {
+            callbacks: {
+              label: (ctx) => ` ${ctx.label}: ${fmt(ctx.raw)}`
+            }
+          }
+        }
+      }
+    });
+  }
+
+  // Barras chart
+  const barrasCanvas = document.getElementById('barrasChart');
+  barrasChartInstance = new Chart(barrasCanvas, {
+    type: 'bar',
+    data: {
+      labels: ['Ingresos', 'Gastos', 'Deudas'],
+      datasets: [{
+        label: 'Monto',
+        data: [totalIngresos, totalGastos, totalDeudas],
+        backgroundColor: ['#2d6a4f', '#f4a261', '#c1121f'],
+        borderRadius: 8,
+        borderSkipped: false,
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: { display: false },
+        tooltip: {
+          callbacks: {
+            label: (ctx) => ` ${fmt(ctx.raw)}`
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: false },
+          ticks: { font: { family: 'DM Sans', size: 12 } }
+        },
+        y: {
+          grid: { color: 'rgba(0,0,0,0.06)' },
+          ticks: {
+            font: { family: 'DM Mono', size: 11 },
+            callback: (val) => '$' + val.toLocaleString()
+          }
+        }
+      }
+    }
+  });
+
+  // ===== SECCIÓN 3: PROGRESS BARS =====
   const { data: planData } = await db.from('presupuesto_planeado').select('*')
     .eq('email', email).eq('mes', mes).eq('anio', anio).single();
 
@@ -119,9 +230,8 @@ async function cargarDashboard() {
   progressList.innerHTML = '';
 
   categorias.forEach(cat => {
-    const pct = cat.plan > 0 ? Math.min((cat.real / cat.plan) * 100, 100) : 0;
+    const pct      = cat.plan > 0 ? Math.min((cat.real / cat.plan) * 100, 100) : 0;
     const barClass = pct >= 100 ? 'danger' : pct >= 80 ? 'warning' : '';
-
     const div = document.createElement('div');
     div.classList.add('progress-item');
     div.innerHTML = `
@@ -133,26 +243,24 @@ async function cargarDashboard() {
         </div>
       </div>
       ${cat.plan > 0
-        ? `<div class="progress-bar-bg">
-             <div class="progress-bar-fill ${barClass}" style="width:${pct}%"></div>
-           </div>`
-        : `<div class="progress-no-plan">Sin presupuesto planeado</div>`
+        ? `<div class="progress-bar-bg"><div class="progress-bar-fill ${barClass}" style="width:${pct}%"></div></div>`
+        : `<div class="progress-no-plan">Sin presupuesto planeado — <a href="calcular.html" style="color:var(--accent-yellow);">Añadir</a></div>`
       }
     `;
     progressList.appendChild(div);
   });
 
-  // ===== SECCIÓN 3: ACTIVIDAD RECIENTE =====
+  // ===== SECCIÓN 4: ACTIVIDAD RECIENTE =====
   const activityItems = [
-    { nombre: 'Ingresos',        icono: '📈', total: totalIngresos,   tipo: 'ingreso', href: 'ingresos.html' },
-    { nombre: 'Deudas',          icono: '💳', total: totalDeudas,     tipo: 'gasto',   href: 'deudas.html' },
-    { nombre: 'Gastos del Hogar',icono: '🏠', total: totalHogar,      tipo: 'gasto',   href: 'gastos_hogar.html' },
-    { nombre: 'Transportación',  icono: '🚗', total: totalTransp,     tipo: 'gasto',   href: 'transportacion.html' },
-    { nombre: 'Salud',           icono: '🏥', total: totalSalud,      tipo: 'gasto',   href: 'salud.html' },
-    { nombre: 'Alimentos',       icono: '🛒', total: totalAlimentos,  tipo: 'gasto',   href: 'alimentos.html' },
-    { nombre: 'Familia',         icono: '👨‍👩‍👧', total: totalFamilia,   tipo: 'gasto',   href: 'familia.html' },
-    { nombre: 'Protección',      icono: '🛡️', total: totalProteccion, tipo: 'gasto',   href: 'proteccion.html' },
-    { nombre: 'Ahorros',         icono: '💰', total: totalAhorros,    tipo: 'ingreso', href: 'ahorros.html' },
+    { nombre: 'Ingresos',         icono: '📈', total: totalIngresos,   tipo: 'ingreso', href: 'ingresos.html' },
+    { nombre: 'Deudas',           icono: '💳', total: totalDeudas,     tipo: 'gasto',   href: 'deudas.html' },
+    { nombre: 'Gastos del Hogar', icono: '🏠', total: totalHogar,      tipo: 'gasto',   href: 'gastos_hogar.html' },
+    { nombre: 'Transportación',   icono: '🚗', total: totalTransp,     tipo: 'gasto',   href: 'transportacion.html' },
+    { nombre: 'Salud',            icono: '🏥', total: totalSalud,      tipo: 'gasto',   href: 'salud.html' },
+    { nombre: 'Alimentos',        icono: '🛒', total: totalAlimentos,  tipo: 'gasto',   href: 'alimentos.html' },
+    { nombre: 'Familia',          icono: '👨‍👩‍👧', total: totalFamilia,   tipo: 'gasto',   href: 'familia.html' },
+    { nombre: 'Protección',       icono: '🛡️', total: totalProteccion, tipo: 'gasto',   href: 'proteccion.html' },
+    { nombre: 'Ahorros',          icono: '💰', total: totalAhorros,    tipo: 'ingreso', href: 'ahorros.html' },
   ].filter(item => item.total > 0)
    .sort((a, b) => b.total - a.total)
    .slice(0, 5);
@@ -166,7 +274,6 @@ async function cargarDashboard() {
     activityItems.forEach(item => {
       const div = document.createElement('div');
       div.classList.add('activity-item');
-      div.style.cursor = 'pointer';
       div.onclick = () => window.location.href = item.href;
       div.innerHTML = `
         <div class="activity-left">
@@ -182,14 +289,13 @@ async function cargarDashboard() {
     });
   }
 
-  // ===== SECCIÓN 4: COMPARACIÓN MES ANTERIOR =====
+  // ===== SECCIÓN 5: COMPARACIÓN MES ANTERIOR =====
   let mesPrev = mes - 1;
   let anioPrev = anio;
   if (mesPrev === 0) { mesPrev = 12; anioPrev -= 1; }
 
-  const [
-    prevIngresos, prevDeudas, prevHogar, prevTransp,
-    prevSalud, prevAlimentos, prevFamilia, prevProteccion, prevAhorros
+  const [prevIngresos, prevDeudas, prevHogar, prevTransp,
+         prevSalud, prevAlimentos, prevFamilia, prevProteccion, prevAhorros
   ] = await Promise.all([
     fetchTotal('ingresos',       'Total_ingresos', email, mesPrev, anioPrev),
     fetchTotal('deudas',         'Total_deudas',   email, mesPrev, anioPrev),
@@ -205,17 +311,17 @@ async function cargarDashboard() {
   const prevGastos = prevHogar + prevTransp + prevSalud + prevAlimentos +
                      prevFamilia + prevProteccion + prevAhorros;
 
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                 'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
   const comparaciones = [
-    { label: 'Ingresos',  actual: totalIngresos, prev: prevIngresos, positivo: true },
-    { label: 'Gastos',    actual: totalGastos,   prev: prevGastos,   positivo: false },
-    { label: 'Deudas',    actual: totalDeudas,   prev: prevDeudas,   positivo: false },
+    { label: 'Ingresos', actual: totalIngresos, prev: prevIngresos, positivo: true },
+    { label: 'Gastos',   actual: totalGastos,   prev: prevGastos,   positivo: false },
+    { label: 'Deudas',   actual: totalDeudas,   prev: prevDeudas,   positivo: false },
   ];
 
   const compGrid = document.getElementById('comparison-grid');
   compGrid.innerHTML = '';
-
-  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
-                 'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
 
   comparaciones.forEach(comp => {
     const diff    = comp.actual - comp.prev;
@@ -238,7 +344,7 @@ async function cargarDashboard() {
       </div>
       <div class="comparison-diff">
         <span>Diferencia</span>
-        <span class="${diffClass}">${arrow} ${fmt(Math.abs(diff))} ${diffPct ? `(${diffPct}%)` : ''}</span>
+        <span class="${diffClass}">${arrow} ${fmt(Math.abs(diff))}${diffPct ? ` (${diffPct}%)` : ''}</span>
       </div>
     `;
     compGrid.appendChild(div);
