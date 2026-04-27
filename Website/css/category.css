@@ -336,3 +336,18 @@ main {
     grid-column: span 1;
   }
 }
+
+
+/*css para el footer*/
+footer {
+	display: flex;
+	justify-content: space-between;
+    background-color: var(--primary);
+    color: white;
+    padding: 10px 0;
+    width: 100%; /* Se asegura que cubre todo el ancho */
+}
+
+footer, a{
+	color: white;
+}
