@@ -110,3 +110,8 @@ async function guardarDatos() {
 }
 
 async function handleSignOut() { await db.auth.signOut(); window.location.href = 'login.html'; }
+
+//Burger
+function toggleMenu() {
+  document.getElementById('nav-links').classList.toggle('open');
+}

@@ -13,6 +13,11 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
  
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+//Burger
+function toggleMenu() {
+  document.getElementById('nav-links').classList.toggle('open');
+}
+
 
 //SignOut
 async function handleSignOut() {

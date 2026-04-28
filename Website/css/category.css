@@ -19,12 +19,23 @@
   padding: 0;
   box-sizing: border-box;
 }
+html {
+  width: 100%;
+  /* remove overflow-x: hidden from html */
+}
+
+body {
+  overflow-x: hidden;
+  width: 100%;
+}
 
 body {
   font-family: 'DM Sans', sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
+  display: flex;          /* ADD */
+  flex-direction: column
 }
 
 /* NAVBAR */
@@ -38,6 +49,7 @@ nav {
   position: sticky;
   top: 0;
   z-index: 100;
+  width: 100%;
 }
 
 .nav-logo {
@@ -70,11 +82,76 @@ nav {
   color: #ffffff;
 }
 
+/*Burger*/
+/* BURGER BUTTON */
+.burger {
+  display: none;
+  flex-direction: column;
+  justify-content: center;
+  gap: 5px;
+  background: none;
+  border: none;
+  cursor: pointer;
+  padding: 0.25rem;
+}
+
+.burger span {
+  display: block;
+  width: 22px;
+  height: 2px;
+  background: #ffffff;
+  border-radius: 2px;
+  transition: all 0.3s;
+}
+
+/* MOBILE NAV */
+@media (max-width: 600px) {
+  .burger {
+    display: flex;
+  }
+
+  .nav-links {
+    flex-direction: column;
+    gap: 0;
+    position: absolute;
+    top: 60px;
+    left: 0;
+    right: 0;
+    background: var(--primary);
+    padding: 0.5rem 0;
+    border-top: 1px solid rgba(255,255,255,0.1);
+    z-index: 99;
+	
+	/* Animation setup */
+    max-height: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: max-height 0.35s ease, opacity 0.3s ease, padding 0.3s ease;
+  }
+
+  .nav-links.open {
+    max-height: 300px; /* tall enough to fit all links */
+    opacity: 1;
+    padding: 0.5rem 0;
+  }
+
+  .nav-links li a {
+    display: block;
+    padding: 0.75rem 2rem;
+    font-size: 0.95rem;
+  }
+
+  .nav-links li a:hover {
+    background: rgba(255,255,255,0.08);
+  }
+}
+
 /* MAIN */
 main {
   max-width: 960px;
   margin: 0 auto;
   padding: 2rem 1.5rem;
+  flex: 1;
 }
 
 /* PAGE HEADER */
@@ -98,6 +175,8 @@ main {
   border-radius: 10px;
   padding: 0.6rem 1rem;
   width: fit-content;
+  max-width: 100%;
+  flex-wrap: nowrap;
 }
 
 .date-arrow {
@@ -337,17 +416,54 @@ main {
   }
 }
 
+@media (max-width: 480px) {
+  .date-selector select {
+    font-size: 0.8rem;
+    padding: 0.3rem 0.4rem;
+  }
 
+  .fields-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .field-card-wide {
+    grid-column: span 1;
+  }
+}
+
+@media (max-width: 340px) {
+  .date-selector {
+    gap: 0.35rem;
+    padding: 0.5rem 0.6rem;
+  }
+
+  .date-selector select {
+    font-size: 0.75rem;
+    padding: 0.25rem 0.2rem;
+    max-width: 90px; /* prevents the month select from being too wide */
+  }
+
+  .date-arrow {
+    font-size: 1.1rem;
+    padding: 0;
+  }
+}
 /*css para el footer*/
 footer {
 	display: flex;
 	justify-content: space-between;
     background-color: var(--primary);
     color: white;
-    padding: 10px 0;
+    padding: 10px 1.5rem;
     width: 100%; /* Se asegura que cubre todo el ancho */
+	gap: 1rem;        /* ADD — space between the two items */
+    flex-wrap: nowrap; /* ADD — prevent wrapping */
 }
 
-footer, a{
+footer a{
 	color: white;
+}
+footer p, footer a {
+  font-size: 0.8rem; /* ADD — shrink text on small screens */
+  white-space: nowrap; /* ADD — keep each item on one line */
 }

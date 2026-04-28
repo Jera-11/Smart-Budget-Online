@@ -224,6 +224,13 @@ async function guardarDatos() {
 }
 
 
+
+//Burger
+function toggleMenu() {
+  document.getElementById('nav-links').classList.toggle('open');
+}
+
+
 // ---- SIGN OUT ----
 async function handleSignOut() {
   await db.auth.signOut();

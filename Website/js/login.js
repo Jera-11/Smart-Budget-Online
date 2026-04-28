@@ -86,7 +86,7 @@ async function handleRegister() {
   if (error) {
     alert('Error: ' + error.message);
   } else {
-    alert('¡Cuenta creada! Revisa tu email para confirmar.');
+    alert('¡Cuenta creada!');
   }
 }
 //Funcion forgot password
