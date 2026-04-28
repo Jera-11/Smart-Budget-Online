@@ -25,20 +25,22 @@ html {
 }
 
 body {
-  overflow-x: hidden;
-  width: 100%;
-}
-
-body {
   font-family: 'DM Sans', sans-serif;
   background: var(--bg);
   color: var(--text);
   min-height: 100vh;
-  display: flex;          /* ADD */
-  flex-direction: column
+  display: flex;
+  flex-direction: column;
+  overflow-x: hidden;
+  width: 100%;
 }
 
 /* NAVBAR */
+a.nav-logo {
+  text-decoration: none;
+  cursor: pointer;
+}
+
 nav {
   background: var(--primary);
   padding: 0 2rem;
@@ -81,6 +83,9 @@ nav {
 .nav-links a:hover {
   color: #ffffff;
 }
+.nav-links a.active {
+  color: #ffffff;
+}
 
 /*Burger*/
 /* BURGER BUTTON */
@@ -118,7 +123,7 @@ nav {
     left: 0;
     right: 0;
     background: var(--primary);
-    padding: 0.5rem 0;
+    padding: 0;
     border-top: 1px solid rgba(255,255,255,0.1);
     z-index: 99;
 	
@@ -149,9 +154,11 @@ nav {
 /* MAIN */
 main {
   max-width: 960px;
+  width: 100%;
   margin: 0 auto;
   padding: 2rem 1.5rem;
   flex: 1;
+  box-sizing: border-box;
 }
 
 /* PAGE HEADER */

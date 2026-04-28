@@ -3,48 +3,78 @@
 <!--
 Nombre: Jared & Jeramy
 Fecha de creación: 22 de marzo de 2026
-Fecha de última edición: 6 de abril de 2026
+Fecha de última edición: 28 de abril de 2026
 -->
-
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - Smart Budget Online</title>
   <link rel="stylesheet" href="css/login.css">
-  <!--<script src="cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>-->
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-  <script src="js/login.js"></script>
+  <script src="js/login.js" defer></script>
 </head>
-
 <body>
 <script defer src="/_vercel/insights/script.js"></script>
-  <div class="login-card">
-    <h1>Bienvenido</h1>
 
-    <div class="form-group">
-      <label for="email">E-mail</label>
-      <input type="email" id="email" placeholder="tu@email.com">
-      <div class="error-msg" id="email-error">Por favor entra un email válido.</div>
+  <!-- HEADER BAR -->
+  <div class="login-header">
+    <div class="nav-logo">Smart<span>Budget</span> Online</div>
+  </div>
+
+  <!-- CENTERED CONTENT -->
+  <div class="login-wrapper">
+
+    <!-- LEFT SIDE: branding -->
+    <div class="login-brand">
+      <div class="brand-icon">💰</div>
+      <h2>Tu presupuesto,<br>bajo control.</h2>
+      <p>Registra ingresos, gastos y deudas. Visualiza tu situación financiera mes a mes.</p>
+      <ul class="brand-features">
+        <li>📊 Dashboard con gráficas</li>
+        <li>🗂️ Categorías de gastos</li>
+        <li>📅 Historial mensual</li>
+        <li>🎯 Presupuesto planeado</li>
+      </ul>
     </div>
 
-    <div class="form-group">
-  <label for="password">Contraseña</label>
-  <input type="password" id="password" placeholder="********">
-  <div class="error-msg" id="password-error">La contraseña no puede estar vacía.</div>
-  <div style="font-size:0.75rem; color:#6b7280; margin-top:0.35rem;">
-    Mínimo 8 caracteres, un número y un símbolo
-  </div>
-</div>
+    <!-- RIGHT SIDE: form card -->
+    <div class="login-card">
+      <h1>Bienvenido</h1>
+      <p class="login-sub">Inicia sesión o crea tu cuenta</p>
 
-    <div class="btn-row">
-  <button class="btn btn-signin" onclick="handleSignIn()">Sign in</button>
-  <button class="btn btn-register" onclick="handleRegister()">Registrarse</button>
-</div>
-<div style="text-align:center; margin-top:1rem;">
-  <a href="#" onclick="handleForgotPassword()" style="font-size:0.85rem; color:#6b7280; text-decoration:underline;">
-    ¿Olvidaste tu contraseña?
-  </a>
-</div>
+      <div class="form-group">
+        <label for="email">E-mail</label>
+        <input type="email" id="email" placeholder="tu@email.com">
+        <div class="error-msg" id="email-error">Por favor entra un email válido.</div>
+      </div>
+
+      <div class="form-group">
+        <label for="password">Contraseña</label>
+        <div class="password-wrap">
+          <input type="password" id="password" placeholder="********">
+          <button class="toggle-pw" onclick="togglePassword()" tabindex="-1">👁</button>
+        </div>
+        <div class="error-msg" id="password-error">La contraseña no puede estar vacía.</div>
+        <div class="field-hint">Mínimo 8 caracteres, incluyendo una letra, un número y un símbolo</div>
+      </div>
+
+      <div class="btn-row">
+        <button class="btn btn-signin" onclick="handleSignIn()">Iniciar sesión</button>
+        <button class="btn btn-register" onclick="handleRegister()">Registrarse</button>
+      </div>
+
+      <div class="forgot-row">
+        <a href="#" onclick="handleForgotPassword()">¿Olvidaste tu contraseña?</a>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- FOOTER -->
+  <footer>
+    <p>Copyright &copy; 2026</p>
+    <a href="contact.html">¿Quieres contactarnos?</a>
+  </footer>
 
 </body>
 </html>

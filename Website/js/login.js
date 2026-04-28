@@ -108,3 +108,25 @@ async function handleForgotPassword() {
     alert('¡Email enviado! Revisa tu bandeja de entrada para restablecer tu contraseña.');
   }
 }
+
+function togglePassword() {
+  const pw = document.getElementById('password');
+  pw.type = pw.type === 'password' ? 'text' : 'password';
+}
+
+// Fade in branding on scroll (mobile)
+document.addEventListener('DOMContentLoaded', () => {
+  const brand = document.querySelector('.login-brand');
+  if (!brand) return;
+
+  const observer = new IntersectionObserver(
+    ([entry]) => {
+      if (entry.isIntersecting) {
+        brand.classList.add('visible');
+        observer.disconnect();
+      }
+    },
+    { threshold: 0.15 }
+  );
+  observer.observe(brand);
+});

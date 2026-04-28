@@ -42,6 +42,11 @@ body {
 }
 
 /* NAVBAR */
+a.nav-logo {
+  text-decoration: none;
+  cursor: pointer;
+}
+
 nav {
   background: var(--primary);
   padding: 0 2rem;
