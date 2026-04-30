@@ -1,7 +1,7 @@
 /*
 Nombre: Jared Rodriguez & Jeramy Alejandrino
 Fecha de creación: 22 de marzo de 2026
-Fecha de última edición: 28 de abril de 2026
+Fecha de última edición: 29 de abril de 2026
 */
 
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=DM+Mono:wght@400;500&display=swap');
@@ -293,6 +293,23 @@ main {
   font-size: 0.72rem;
   font-weight: 400;
   opacity: 0.75;
+}
+
+/* breadcrumbs*/
+.breadcrumb {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  margin-bottom: 0.4rem;
+  font-family: 'DM Mono', monospace;
+}
+
+.breadcrumb a {
+  color: var(--accent-yellow);
+  text-decoration: none;
+}
+
+.breadcrumb a:hover {
+  text-decoration: underline;
 }
 
 /* RESPONSIVE */
