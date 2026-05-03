@@ -1,0 +1,211 @@
+/* anual.css */
+
+.anual-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.year-selector {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.6rem 1rem;
+}
+
+.year-selector select {
+  border: 1.5px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.9rem;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  cursor: pointer;
+}
+
+.section-label {
+  font-family: 'DM Mono', monospace;
+  font-size: 0.7rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--text-muted);
+  margin-bottom: 0.75rem;
+  margin-top: 1.5rem;
+}
+
+/* ===== SUMMARY CARDS ===== */
+.summary-cards {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 1rem;
+  margin-bottom: 0.5rem;
+}
+
+.summary-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  box-shadow: var(--shadow);
+}
+
+.summary-card.green  { border-left: 4px solid var(--accent-green); }
+.summary-card.red    { border-left: 4px solid var(--accent-red); }
+.summary-card.yellow { border-left: 4px solid var(--accent-yellow); }
+
+.card-icon { font-size: 1.75rem; }
+
+.card-label {
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-bottom: 0.25rem;
+}
+
+.card-amount {
+  font-family: 'DM Mono', monospace;
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.card-amount.green  { color: var(--accent-green); }
+.card-amount.red    { color: var(--accent-red); }
+.card-amount.yellow { color: var(--accent-yellow); }
+
+/* ===== CHART ===== */
+.chart-card {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 12px;
+  padding: 1.25rem;
+  box-shadow: var(--shadow);
+  margin-bottom: 0.5rem;
+}
+
+.chart-title {
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 0.2rem;
+}
+
+.chart-subtitle {
+  font-size: 0.75rem;
+  color: var(--text-muted);
+  margin-bottom: 1rem;
+}
+
+.linea-wrap {
+  position: relative;
+  height: 280px;
+}
+
+/* ===== TABLA ANUAL ===== */
+.tabla-anual-wrap {
+  overflow-x: auto;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: 1.5px solid var(--border);
+}
+
+.tabla-anual {
+  width: 100%;
+  border-collapse: collapse;
+  background: var(--surface);
+  font-size: 0.82rem;
+  min-width: 900px;
+}
+
+.tabla-anual thead tr {
+  background: var(--primary);
+  color: #ffffff;
+}
+
+.tabla-anual thead th {
+  padding: 0.65rem 0.75rem;
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  white-space: nowrap;
+}
+
+.tabla-anual thead th:first-child {
+  text-align: left;
+  min-width: 120px;
+}
+
+.tabla-anual thead th:last-child {
+  background: rgba(255,255,255,0.12);
+}
+
+.tabla-anual tbody tr {
+  border-bottom: 1px solid var(--border);
+  transition: background 0.15s;
+}
+
+.tabla-anual tbody tr:last-child { border-bottom: none; }
+.tabla-anual tbody tr:hover { background: var(--bg); }
+
+.tabla-anual tbody td {
+  padding: 0.6rem 0.75rem;
+  text-align: right;
+  font-family: 'DM Mono', monospace;
+  font-size: 0.8rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.tabla-anual tbody td:first-child {
+  text-align: left;
+  font-family: 'DM Sans', sans-serif;
+  font-weight: 600;
+  color: var(--text);
+  font-size: 0.85rem;
+}
+
+.tabla-anual tbody td:last-child {
+  font-weight: 700;
+  color: var(--text);
+  background: rgba(0,0,0,0.025);
+}
+
+/* Row color classes */
+.tabla-anual tr.row-ingresos td { color: var(--accent-green); }
+.tabla-anual tr.row-ingresos td:first-child { color: var(--text); }
+
+.tabla-anual tr.row-gastos td { color: var(--accent-red); }
+.tabla-anual tr.row-gastos td:first-child { color: var(--text); }
+
+.tabla-anual tr.row-deudas td { color: var(--accent-red); }
+.tabla-anual tr.row-deudas td:first-child { color: var(--text); }
+
+.tabla-anual tr.row-disponible td { font-weight: 700; }
+.tabla-anual tr.row-disponible { background: var(--bg); }
+
+.tabla-anual .cero { color: var(--border) !important; }
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .summary-cards { grid-template-columns: repeat(2, 1fr); }
+}
+
+@media (max-width: 480px) {
+  .summary-cards { grid-template-columns: 1fr; }
+}
