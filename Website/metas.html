@@ -1,0 +1,103 @@
+<!DOCTYPE html>
+<html>
+<!--
+Nombre: Jared Rodriguez & Jeramy Alejandrino
+Fecha de creación: 26 de abril de 2026
+Fecha de última edición: 26 de abril de 2026
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meta de Ahorros - Smart Budget Online</title>
+  <link rel="stylesheet" href="css/category.css">
+  <link rel="stylesheet" href="css/metas.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/metas.js"></script>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">Smart<span>Budget</span> Online</div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="Home.html">Hub</a></li>
+      <li><a href="#">Perfil</a></li>
+      <li><a href="#" onclick="handleSignOut()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <div class="page-header">
+      <h1>🎯 Meta de Ahorros</h1>
+      <p>Define tus objetivos y rastrea tu progreso.</p>
+    </div>
+
+    <!-- RESUMEN TOTAL -->
+    <div class="resumen-metas" id="resumen-metas">
+      <div class="resumen-item">
+        <div class="resumen-label">Total ahorrado</div>
+        <div class="resumen-valor green" id="r-ahorrado">$0.00</div>
+      </div>
+      <div class="resumen-divider"></div>
+      <div class="resumen-item">
+        <div class="resumen-label">Total en metas</div>
+        <div class="resumen-valor" id="r-objetivo">$0.00</div>
+      </div>
+      <div class="resumen-divider"></div>
+      <div class="resumen-item">
+        <div class="resumen-label">Metas completadas</div>
+        <div class="resumen-valor green" id="r-completadas">0 / 0</div>
+      </div>
+    </div>
+
+    <!-- AÑADIR META -->
+    <div class="section-label">Nueva meta</div>
+    <div class="nueva-meta-card">
+      <div class="nueva-meta-grid">
+        <div class="form-group">
+          <label>Nombre de la meta</label>
+          <input type="text" id="meta-nombre" placeholder="Ej: Vacaciones, Fondo de emergencia...">
+        </div>
+        <div class="form-group">
+          <label>Monto objetivo</label>
+          <div class="field-input-wrap">
+            <span class="field-symbol">$</span>
+            <input type="number" class="field-input" id="meta-objetivo" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Monto ahorrado hasta ahora</label>
+          <div class="field-input-wrap">
+            <span class="field-symbol">$</span>
+            <input type="number" class="field-input" id="meta-actual" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Fecha límite <span class="opcional">(opcional)</span></label>
+          <input type="date" id="meta-fecha">
+        </div>
+      </div>
+      <div class="nueva-meta-actions">
+        <button class="btn-save" onclick="agregarMeta()">+ Añadir Meta</button>
+      </div>
+    </div>
+
+    <!-- LISTA DE METAS -->
+    <div class="section-label">Mis metas</div>
+    <div id="metas-lista">
+      <!-- Se genera con JS -->
+    </div>
+<!-- VOLVER -->
+    <div class="action-row" style="margin-top:1.5rem;">
+      <button class="btn-save" style="background:var(--text-muted);" onclick="window.location.href='Home.html'">Volver al Hub</button>
+    </div>
+
+  </main>
+
+</body>
+</html>
