@@ -231,6 +231,11 @@ function actualizarResumen(metas) {
   document.getElementById('r-completadas').textContent = `${completadas} / ${metas.length}`;
 }
 
+//Burger
+function toggleMenu() {
+  document.getElementById('nav-links').classList.toggle('open');
+}
+
 // ---- SIGN OUT ----
 async function handleSignOut() {
   await db.auth.signOut();
