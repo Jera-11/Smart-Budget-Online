@@ -78,9 +78,23 @@ Fecha de última edición: 28 de abril de 2026
 
       <div class="resumen-table">
 
-        <!-- INGRESOS -->
-        <div class="resumen-section-title">📈 Ingresos</div>
-        <div class="resumen-row positive">
+        <!-- INGRESOS DROPDOWN -->
+        <div class="resumen-section-title dropdown-header" onclick="toggleDropdown('ingresos')">
+          📈 Ingresos <span class="dropdown-arrow" id="arrow-ingresos">▶</span>
+        </div>
+        <div id="body-ingresos" class="dropdown-body">
+          <div class="resumen-row positive"><span>Salario 1</span><span id="r-salario1">$0.00</span></div>
+          <div class="resumen-row positive"><span>Salario 2</span><span id="r-salario2">$0.00</span></div>
+          <div class="resumen-row positive"><span>Seguro Social (SS)</span><span id="r-ss">$0.00</span></div>
+          <div class="resumen-row positive"><span>Veterano</span><span id="r-veterano">$0.00</span></div>
+          <div class="resumen-row positive"><span>Pensiones</span><span id="r-pensiones">$0.00</span></div>
+          <div class="resumen-row positive"><span>Bonos</span><span id="r-bonos">$0.00</span></div>
+          <div class="resumen-row positive"><span>Regalos</span><span id="r-regalos">$0.00</span></div>
+          <div class="resumen-row positive"><span>Inversiones</span><span id="r-inversiones">$0.00</span></div>
+          <div class="resumen-row positive"><span>Reintegros</span><span id="r-reintegros">$0.00</span></div>
+          <div id="r-otros-ingresos-container"></div>
+        </div>
+        <div class="resumen-row positive resumen-subtotal">
           <span>Total Ingresos</span>
           <span id="r-ingresos">$0.00</span>
         </div>
@@ -147,16 +161,78 @@ Fecha de última edición: 28 de abril de 2026
         </div>
 
         <!-- INGRESOS -->
-        <div class="plan-section-title">📈 Ingresos</div>
+        <div class="plan-section-title dropdown-header" onclick="toggleDropdown('plan-ingresos')">
+          📈 Ingresos <span class="dropdown-arrow" id="arrow-plan-ingresos">▶</span>
+        </div>
+        <div id="body-plan-ingresos" class="dropdown-body">
+          <div class="plan-row plan-sub">
+            <span>Salario 1</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-salario1" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-salario1" class="plan-real">$0.00</span>
+            <span id="pd-salario1" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Salario 2</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-salario2" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-salario2" class="plan-real">$0.00</span>
+            <span id="pd-salario2" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Seguro Social (SS)</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-ss" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-ss" class="plan-real">$0.00</span>
+            <span id="pd-ss" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Veterano</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-veterano" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-veterano" class="plan-real">$0.00</span>
+            <span id="pd-veterano" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Pensiones</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-pensiones" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-pensiones" class="plan-real">$0.00</span>
+            <span id="pd-pensiones" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Bonos</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-bonos" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-bonos" class="plan-real">$0.00</span>
+            <span id="pd-bonos" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Regalos</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-regalos" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-regalos" class="plan-real">$0.00</span>
+            <span id="pd-regalos" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Inversiones</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-inversiones" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-inversiones" class="plan-real">$0.00</span>
+            <span id="pd-inversiones" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Reintegros</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-reintegros" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-reintegros" class="plan-real">$0.00</span>
+            <span id="pd-reintegros" class="plan-diff">—</span>
+          </div>
+          <div id="pr-otros-ingresos-container"></div>
+        </div>
         <div class="plan-row plan-sub">
-          <span>Total Ingresos</span>
+          <span>Total Ingresos <button type="button" class="sum-btn" data-sum-for="ingresos" onclick="sumToTotal('ingresos')">Sumar</button></span>
           <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-ingresos" placeholder="0.00" min="0" step="0.01"></div>
           <span id="pr-ingresos" class="plan-real">$0.00</span>
           <span id="pd-ingresos" class="plan-diff">—</span>
         </div>
 
         <!-- DEUDAS -->
-        <div class="plan-section-title">💳 Deudas</div>
+        <div class="plan-section-title dropdown-header" onclick="toggleDropdown('plan-deudas')">
+          💳 Deudas <span class="dropdown-arrow" id="arrow-plan-deudas">▶</span>
+        </div>
+        <div id="body-plan-deudas" class="dropdown-body">
         <div class="plan-row plan-sub">
           <span>Préstamo Personal</span>
           <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-prestamos" placeholder="0.00" min="0" step="0.01"></div>
@@ -187,15 +263,19 @@ Fecha de última edición: 28 de abril de 2026
           <span id="pr-otra" class="plan-real">$0.00</span>
           <span id="pd-otra" class="plan-diff">—</span>
         </div>
+        </div>
         <div class="plan-row resumen-subtotal">
-          <span>Total Deudas</span>
-          <span></span>
+          <span>Total Deudas <button type="button" class="sum-btn" data-sum-for="deudas" onclick="sumToTotal('deudas')">Sumar</button></span>
+          <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-deudas" placeholder="0.00" min="0" step="0.01"></div>
           <span id="pr-deudas" class="plan-real">$0.00</span>
           <span id="pd-deudas" class="plan-diff">—</span>
         </div>
 
         <!-- GASTOS -->
-        <div class="plan-section-title">💸 Gastos</div>
+        <div class="plan-section-title dropdown-header" onclick="toggleDropdown('plan-gastos')">
+          💸 Gastos <span class="dropdown-arrow" id="arrow-plan-gastos">▶</span>
+        </div>
+        <div id="body-plan-gastos" class="dropdown-body">
         <div class="plan-row plan-sub">
           <span>Gastos del Hogar</span>
           <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-hogar" placeholder="0.00" min="0" step="0.01"></div>
@@ -232,8 +312,41 @@ Fecha de última edición: 28 de abril de 2026
           <span id="pr-proteccion" class="plan-real">$0.00</span>
           <span id="pd-proteccion" class="plan-diff">—</span>
         </div>
+        </div>
+        <div class="plan-row resumen-subtotal">
+          <span>Total Gastos <button type="button" class="sum-btn" data-sum-for="gastos" onclick="sumToTotal('gastos')">Sumar</button></span>
+          <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-gastos-total" placeholder="0.00" min="0" step="0.01"></div>
+          <span id="pr-gastos-total" class="plan-real">$0.00</span>
+          <span id="pd-gastos-total" class="plan-diff">—</span>
+        </div>
+
+        <!-- AHORROS -->
+        <div class="plan-section-title dropdown-header" onclick="toggleDropdown('plan-ahorros')">
+          💰 Ahorros <span class="dropdown-arrow" id="arrow-plan-ahorros">▶</span>
+        </div>
+        <div id="body-plan-ahorros" class="dropdown-body">
+          <div class="plan-row plan-sub">
+            <span>Cuenta de Ahorros</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-cuenta-ahorros" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-cuenta-ahorros" class="plan-real">$0.00</span>
+            <span id="pd-cuenta-ahorros" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Inversiones</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-ahorros-inversiones" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-ahorros-inversiones" class="plan-real">$0.00</span>
+            <span id="pd-ahorros-inversiones" class="plan-diff">—</span>
+          </div>
+          <div class="plan-row plan-sub">
+            <span>Emergencias</span>
+            <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-emergencias" placeholder="0.00" min="0" step="0.01"></div>
+            <span id="pr-emergencias" class="plan-real">$0.00</span>
+            <span id="pd-emergencias" class="plan-diff">—</span>
+          </div>
+          <div id="pr-otros-ahorros-container"></div>
+        </div>
         <div class="plan-row plan-sub">
-          <span>Ahorros</span>
+          <span>Total Ahorros <button type="button" class="sum-btn" data-sum-for="ahorros" onclick="sumToTotal('ahorros')">Sumar</button></span>
           <div class="plan-input-wrap"><span class="field-symbol">$</span><input type="number" class="plan-input" id="p-ahorros" placeholder="0.00" min="0" step="0.01"></div>
           <span id="pr-ahorros" class="plan-real">$0.00</span>
           <span id="pd-ahorros" class="plan-diff">—</span>

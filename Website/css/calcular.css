@@ -199,6 +199,26 @@
   border-bottom: 1px solid var(--border);
 }
 
+/* Better visual hierarchy for expandable plan sections */
+.plan-table .dropdown-header {
+  padding-top: 0.6rem;
+  padding-bottom: 0.6rem;
+}
+
+.plan-table .dropdown-header .dropdown-arrow {
+  font-size: 0.78rem;
+}
+
+.plan-table .dropdown-body {
+  border-bottom: 1px solid var(--border);
+  background: rgba(26,26,46,0.02);
+}
+
+.plan-table .dropdown-body .plan-row {
+  padding-left: 1.85rem;
+  font-size: 0.84rem;
+}
+
 .plan-row {
   display: grid;
   grid-template-columns: 2fr 1.5fr 1.5fr 1.5fr;
@@ -211,10 +231,53 @@
 
 .plan-row:last-child { border-bottom: none; }
 
+.plan-row.resumen-subtotal {
+  background: var(--bg);
+  border-top: 1px solid var(--border);
+}
+
 .plan-sub span:first-child {
   padding-left: 0.5rem;
   color: var(--text);
   font-size: 0.85rem;
+}
+
+.sum-btn {
+  margin-left: 0.45rem;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-muted);
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.72rem;
+  font-weight: 700;
+  border-radius: 999px;
+  padding: 0.12rem 0.55rem;
+  cursor: pointer;
+  transition: all 0.18s ease;
+}
+
+.sum-btn:hover {
+  border-color: var(--primary);
+  color: var(--primary);
+}
+
+/* Show "Sumar" only when related dropdown is expanded */
+#body-plan-ingresos + .plan-row .sum-btn[data-sum-for="ingresos"],
+#body-plan-deudas + .plan-row .sum-btn[data-sum-for="deudas"],
+#body-plan-gastos + .plan-row .sum-btn[data-sum-for="gastos"],
+#body-plan-ahorros + .plan-row .sum-btn[data-sum-for="ahorros"] {
+  display: none;
+}
+
+#body-plan-ingresos.open + .plan-row .sum-btn[data-sum-for="ingresos"],
+#body-plan-deudas.open + .plan-row .sum-btn[data-sum-for="deudas"],
+#body-plan-gastos.open + .plan-row .sum-btn[data-sum-for="gastos"],
+#body-plan-ahorros.open + .plan-row .sum-btn[data-sum-for="ahorros"] {
+  display: inline-flex;
+}
+
+.plan-table .dropdown-body .plan-sub span:first-child {
+  padding-left: 0.2rem;
 }
 
 .plan-input-wrap {
@@ -259,6 +322,7 @@
   font-family: 'DM Mono', monospace;
   font-size: 0.85rem;
   color: var(--text-muted);
+  font-weight: 600;
 }
 
 .plan-diff {
@@ -277,5 +341,9 @@
     grid-template-columns: 1.5fr 1fr 1fr 1fr;
     font-size: 0.75rem;
     padding: 0.6rem 0.75rem;
+  }
+
+  .plan-table .dropdown-body .plan-row {
+    padding-left: 1rem;
   }
 }
