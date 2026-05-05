@@ -12,6 +12,18 @@ Fecha de última edición: 28 de abril de 2026
   <title>Deudas - Smart Budget Online</title>
   <link rel="stylesheet" href="css/category.css">
   <script src="https://unpkg.com/@supabase/supabase-js@2" defer></script>
+  <script>
+    window.CATEGORY_CONFIG = {
+      table: 'deudas',
+      otherTable: 'otras_deudas',
+      fields: ['Prestamos', 'matricula_prestamo', 'Vivienda_principal', 'Tarjeta_credito', 'Otra'],
+      totalField: 'Total_deudas',
+      otherContainerId: 'otras-deudas-container',
+      otherDefaultName: 'Otra deuda',
+      addFnName: 'addOtraDeuda',
+      removeFnName: 'removeOtraDeuda'
+    };
+  </script>
   <script src="js/category.js" defer></script>
 </head>
 

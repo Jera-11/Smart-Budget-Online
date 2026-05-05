@@ -12,7 +12,19 @@ Fecha de última edición: 28 de abril de 2026
   <title>Salud - Smart Budget Online</title>
   <link rel="stylesheet" href="css/category.css">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-  <script src="js/salud.js"></script>
+  <script>
+    window.CATEGORY_CONFIG = {
+      table: 'salud',
+      otherTable: 'otros_salud',
+      fields: ['Seguros', 'Citas', 'Gimnasio', 'Terapias'],
+      totalField: 'Total_salud',
+      otherContainerId: 'otros-container',
+      otherDefaultName: 'Otro',
+      addFnName: 'addOtro',
+      removeFnName: 'removeOtro'
+    };
+  </script>
+  <script src="js/category.js" defer></script>
 </head>
 
 <body>

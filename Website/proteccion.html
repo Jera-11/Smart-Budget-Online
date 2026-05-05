@@ -12,7 +12,19 @@ Fecha de última edición: 28 de abril de 2026
   <title>Protección / Seguros - Smart Budget Online</title>
   <link rel="stylesheet" href="css/category.css">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-  <script src="js/proteccion.js"></script>
+  <script>
+    window.CATEGORY_CONFIG = {
+      table: 'proteccion',
+      otherTable: 'otros_proteccion',
+      fields: ['Vida', 'Incapacidad', 'Cancer'],
+      totalField: 'Total_protec',
+      otherContainerId: 'otros-container',
+      otherDefaultName: 'Otro',
+      addFnName: 'addOtro',
+      removeFnName: 'removeOtro'
+    };
+  </script>
+  <script src="js/category.js" defer></script>
 </head>
 
 <body>

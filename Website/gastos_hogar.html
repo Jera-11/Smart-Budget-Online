@@ -12,7 +12,19 @@ Fecha de última edición: 28 de abril de 2026
   <title>Gastos del Hogar - Smart Budget Online</title>
   <link rel="stylesheet" href="css/category.css">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
-  <script src="js/gastos_hogar.js"></script>
+  <script>
+    window.CATEGORY_CONFIG = {
+      table: 'hogar',
+      otherTable: 'otros_hogar',
+      fields: ['Agua_electricidad_gas', 'Celular', 'Internet', 'Seguro_propiedad', 'Contribuciones_propiedad', 'Contribuciones_ingreso', 'Mantenimiento_propiedades', 'Cuota_mantenimiento'],
+      totalField: 'Total_hogar',
+      otherContainerId: 'otros-container',
+      otherDefaultName: 'Otro',
+      addFnName: 'addOtro',
+      removeFnName: 'removeOtro'
+    };
+  </script>
+  <script src="js/category.js" defer></script>
 </head>
 
 <body>
