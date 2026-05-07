@@ -1,0 +1,46 @@
+/*
+Nombre: Jared Rodriguez & Jeramy Alejandrino
+Fecha de creación: 7 de mayo de 2026
+Fecha de última edición: 7 de mayo de 2026
+*/
+:root {
+  --bg: #f5f5f0;
+  --surface: #ffffff;
+  --primary: #1a1a2e;
+  --accent-green: #2d6a4f;
+  --accent-red: #c1121f;
+  --accent-yellow: #f4a261;
+  --text: #1a1a2e;
+  --text-muted: #6b7280;
+  --border: #e5e5e0;
+  --shadow: 0 2px 8px rgba(0,0,0,0.08);
+  --shadow-hover: 0 8px 24px rgba(0,0,0,0.14);
+}
+
+html[data-theme="dark"] {
+  --bg: #0f0f1a;
+  --surface: #1a1a2e;
+  --primary: #2d2d4e;
+  --text: #e8e8f0;
+  --text-muted: #9ca3af;
+  --border: #2d2d4e;
+  --shadow: 0 2px 8px rgba(0,0,0,0.3);
+  --shadow-hover: 0 8px 24px rgba(0,0,0,0.45);
+  /* accents stay the same — they work on both themes */
+}
+.theme-toggle {
+  background: none;
+  border: 1.5px solid rgba(255,255,255,0.25);
+  border-radius: 8px;
+  color: #ffffff;
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.3rem 0.55rem;
+  transition: all 0.2s;
+  margin-right: 0.5rem;   /* sits left of the burger on mobile */
+}
+
+.theme-toggle:hover {
+  background: rgba(255,255,255,0.1);
+  border-color: rgba(255,255,255,0.5);
+}

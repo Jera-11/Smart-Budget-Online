@@ -3,12 +3,14 @@
 <!--
 Nombre: Jared & Jeramy
 Fecha de creación: 22 de marzo de 2026
-Fecha de última edición: 28 de abril de 2026
+Fecha de última edición: 7 de mayo de 2026
 -->
 <head>
+  <script src="js/theme.js"></script>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Login - Smart Budget Online</title>
+  <link rel="stylesheet" href="css/theme.css" />
   <link rel="stylesheet" href="css/login.css">
   <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
   <script src="js/login.js" defer></script>
@@ -19,6 +21,10 @@ Fecha de última edición: 28 de abril de 2026
   <!-- HEADER BAR -->
   <div class="login-header">
     <div class="nav-logo">Smart<span>Budget</span> Online</div>
+	<button class="theme-toggle" id="theme-toggle" 
+        onclick="toggleTheme()" aria-label="Cambiar tema">
+        🌙
+    </button>
   </div>
 
   <!-- CENTERED CONTENT -->

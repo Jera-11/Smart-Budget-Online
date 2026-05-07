@@ -1,0 +1,28 @@
+/*
+Nombre: Jared Rodriguez & Jeramy Alejandrino
+Fecha de creación: 7 de mayo de 2026
+Fecha de última edición: 7 de mayo de 2026
+*/
+// Apply saved theme immediately (prevents flash)
+const savedTheme = localStorage.getItem('theme') || 'light';
+document.documentElement.setAttribute('data-theme', savedTheme);
+updateToggleIcon(savedTheme);
+
+function toggleTheme() {
+  const current = document.documentElement.getAttribute('data-theme');
+  const next = current === 'dark' ? 'light' : 'dark';
+  document.documentElement.setAttribute('data-theme', next);
+  localStorage.setItem('theme', next);
+  updateToggleIcon(next);
+}
+
+// Set correct icon once DOM is ready
+function updateToggleIcon(theme) {
+  const btn = document.getElementById('theme-toggle');
+  if (btn) btn.textContent = theme === 'dark' ? '☀️' : '🌙';
+}
+
+// Wait for DOM so the button actually exists
+document.addEventListener('DOMContentLoaded', () => {
+  updateToggleIcon(savedTheme);
+});
