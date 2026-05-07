@@ -111,7 +111,7 @@
 
 .dropdown-body .resumen-row {
   padding-left: 2rem;
-  background: rgba(0,0,0,0.015);
+  background: var(--bg);
   font-size: 0.85rem;
 }
 
@@ -179,17 +179,17 @@
   grid-template-columns: 2fr 1.5fr 1.5fr 1.5fr;
   padding: 0.6rem 1.25rem;
   background: var(--primary);
-  color: #ffffff;
+  color: rgba(255,255,255,0.65);
   font-size: 0.78rem;
-  font-weight: 700;
+  font-weight: 600;
   font-family: 'DM Mono', monospace;
   text-transform: uppercase;
   letter-spacing: 0.06em;
 }
 
 .plan-section-title {
-  background: rgba(26,26,46,0.08);
-  color: var(--primary);
+  background: var(--bg);
+  color: var(--text-muted);
   font-size: 0.78rem;
   font-weight: 700;
   font-family: 'DM Mono', monospace;
@@ -198,6 +198,12 @@
   padding: 0.45rem 1.25rem;
   border-bottom: 1px solid var(--border);
 }
+
+/* Each category gets its own color */
+.plan-section-title.sec-ingresos { border-left: 3px solid var(--accent-green); }
+.plan-section-title.sec-deudas   { border-left: 3px solid var(--accent-red); }
+.plan-section-title.sec-gastos   { border-left: 3px solid var(--accent-yellow); }
+.plan-section-title.sec-ahorros  { border-left: 3px solid var(--accent-blue); }
 
 /* Better visual hierarchy for expandable plan sections */
 .plan-table .dropdown-header {
@@ -211,7 +217,7 @@
 
 .plan-table .dropdown-body {
   border-bottom: 1px solid var(--border);
-  background: rgba(26,26,46,0.02);
+  background: var(--bg);
 }
 
 .plan-table .dropdown-body .plan-row {
@@ -346,4 +352,24 @@
   .plan-table .dropdown-body .plan-row {
     padding-left: 1rem;
   }
+}
+
+/*boton volver*/
+.btn-secondary {
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1.75rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.btn-secondary:hover {
+  border-color: var(--primary);
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-hover);
 }

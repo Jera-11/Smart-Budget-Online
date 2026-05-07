@@ -10,6 +10,7 @@ Fecha de última edición: 7 de mayo de 2026
   --accent-green: #2d6a4f;
   --accent-red: #c1121f;
   --accent-yellow: #f4a261;
+  --accent-blue: #4a9ede;
   --text: #1a1a2e;
   --text-muted: #6b7280;
   --border: #e5e5e0;
@@ -26,7 +27,8 @@ html[data-theme="dark"] {
   --border: #2d2d4e;
   --shadow: 0 2px 8px rgba(0,0,0,0.3);
   --shadow-hover: 0 8px 24px rgba(0,0,0,0.45);
-  /* accents stay the same — they work on both themes */
+  /*most accents stay the same — they work on both themes */
+  --accent-blue: #6ab0e8;
 }
 .theme-toggle {
   background: none;
@@ -43,4 +45,46 @@ html[data-theme="dark"] {
 .theme-toggle:hover {
   background: rgba(255,255,255,0.1);
   border-color: rgba(255,255,255,0.5);
+}
+
+/*dashboard*/
+
+html[data-theme="dark"] .card-label,
+html[data-theme="dark"] .section-label,
+html[data-theme="dark"] .chart-title,
+html[data-theme="dark"] .chart-subtitle,
+html[data-theme="dark"] .progress-name,
+html[data-theme="dark"] .comparison-label,
+html[data-theme="dark"] .card-amount {
+  opacity: 0.85;
+}
+
+html[data-theme="dark"] .section-label {
+  opacity: 0.65;
+}
+
+html[data-theme="dark"] .progress-bar-bg {
+  background: rgba(255, 255, 255, 0.1);
+}
+html[data-theme="dark"] .progress-amounts {
+  opacity: 0.7;
+}
+
+
+html[data-theme="dark"] .comparison-label {
+  color: var(--text-muted) !important;
+  font-weight: 500;
+}
+
+html[data-theme="dark"] .comparison-row {
+  opacity: 0.8;
+}
+
+html[data-theme="dark"] .comparison-row span:first-child {
+  opacity: 0.75;
+}
+
+html[data-theme="dark"] .comparison-diff {
+  opacity: 0.9;
+  border-top-color: rgba(255, 255, 255, 0.08);
 }

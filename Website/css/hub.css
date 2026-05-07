@@ -237,7 +237,7 @@ main {
 .cat-btn.deudas       { border-top: 3px solid var(--accent-red); }
 .cat-btn.gastos       { border-top: 3px solid var(--accent-yellow); }
 .cat-btn.transportacion { border-top: 3px solid var(--accent-yellow); }
-.cat-btn.ahorros      { border-top: 3px solid var(--accent-green); }
+.cat-btn.ahorros      { border-top: 3px solid var(--accent-blue); }
 .cat-btn.salud        { border-top: 3px solid var(--accent-green); }
 .cat-btn.alimentos    { border-top: 3px solid var(--accent-green); }
 .cat-btn.familia      { border-top: 3px solid var(--accent-yellow); }

@@ -163,7 +163,7 @@ Fecha de última edición: 7 de mayo de 2026
         </div>
 
         <!-- INGRESOS -->
-        <div class="plan-section-title dropdown-header" onclick="toggleDropdown('plan-ingresos')">
+        <div class="plan-section-title dropdown-header sec-ingresos" onclick="toggleDropdown('plan-ingresos')">
           📈 Ingresos <span class="dropdown-arrow" id="arrow-plan-ingresos">▶</span>
         </div>
         <div id="body-plan-ingresos" class="dropdown-body">
@@ -231,7 +231,7 @@ Fecha de última edición: 7 de mayo de 2026
         </div>
 
         <!-- DEUDAS -->
-        <div class="plan-section-title dropdown-header" onclick="toggleDropdown('plan-deudas')">
+        <div class="plan-section-title dropdown-header sec-deudas" onclick="toggleDropdown('plan-deudas')">
           💳 Deudas <span class="dropdown-arrow" id="arrow-plan-deudas">▶</span>
         </div>
         <div id="body-plan-deudas" class="dropdown-body">
@@ -274,7 +274,7 @@ Fecha de última edición: 7 de mayo de 2026
         </div>
 
         <!-- GASTOS -->
-        <div class="plan-section-title dropdown-header" onclick="toggleDropdown('plan-gastos')">
+        <div class="plan-section-title dropdown-header sec-gastos" onclick="toggleDropdown('plan-gastos')">
           💸 Gastos <span class="dropdown-arrow" id="arrow-plan-gastos">▶</span>
         </div>
         <div id="body-plan-gastos" class="dropdown-body">
@@ -323,7 +323,7 @@ Fecha de última edición: 7 de mayo de 2026
         </div>
 
         <!-- AHORROS -->
-        <div class="plan-section-title dropdown-header" onclick="toggleDropdown('plan-ahorros')">
+        <div class="plan-section-title dropdown-header sec-ahorros" onclick="toggleDropdown('plan-ahorros')">
           💰 Ahorros <span class="dropdown-arrow" id="arrow-plan-ahorros">▶</span>
         </div>
         <div id="body-plan-ahorros" class="dropdown-body">
@@ -363,8 +363,8 @@ Fecha de última edición: 7 de mayo de 2026
     </div>
 
     <!-- VOLVER -->
-    <div class="action-row" style="margin-top:1rem;">
-      <button class="btn-save" style="background:var(--text-muted);" onclick="window.location.href='Home.html'">Volver al Hub</button>
+    <div class="action-row" id=btn-volver style="margin-top:1rem;">
+      <button class="btn-secondary" onclick="window.location.href='Home.html'">Volver al Hub</button>
     </div>
 
   </main>

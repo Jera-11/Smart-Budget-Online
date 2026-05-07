@@ -24,5 +24,9 @@ function updateToggleIcon(theme) {
 
 // Wait for DOM so the button actually exists
 document.addEventListener('DOMContentLoaded', () => {
-  updateToggleIcon(savedTheme);
+  const btn = document.getElementById('theme-toggle');
+  if (btn) {
+    btn.textContent = savedTheme === 'dark' ? '☀️' : '🌙';
+    btn.style.visibility = 'visible';
+  }
 });
