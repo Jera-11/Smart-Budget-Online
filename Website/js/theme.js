@@ -3,8 +3,9 @@ Nombre: Jared Rodriguez & Jeramy Alejandrino
 Fecha de creación: 7 de mayo de 2026
 Fecha de última edición: 7 de mayo de 2026
 */
-// Apply saved theme immediately (prevents flash)
-const savedTheme = localStorage.getItem('theme') || 'light';
+// Apply saved theme immediately (prevents flash), system's theme if none
+const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+const savedTheme = localStorage.getItem('theme') || systemTheme;
 document.documentElement.setAttribute('data-theme', savedTheme);
 updateToggleIcon(savedTheme);
 
