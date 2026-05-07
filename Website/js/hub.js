@@ -13,6 +13,18 @@ const SUPABASE_KEY = 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZ
  
 const db = createClient(SUPABASE_URL, SUPABASE_KEY);
 
+(async () => {
+  try {
+    const { createClient } = supabase;
+    const db = createClient(SUPABASE_URL, SUPABASE_KEY);
+    const { data: { user } } = await db.auth.getUser();
+    if (!user) window.location.href = 'login.html';
+  } catch (e) {
+    console.warn('Auth check failed:', e);
+    window.location.href = 'login.html';
+  }
+})();
+
 //Burger
 function toggleMenu() {
   document.getElementById('nav-links').classList.toggle('open');

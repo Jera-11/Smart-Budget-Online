@@ -88,3 +88,41 @@ html[data-theme="dark"] .comparison-diff {
   opacity: 0.9;
   border-top-color: rgba(255, 255, 255, 0.08);
 }
+
+/* Scrollbar — light mode */
+::-webkit-scrollbar {
+  height: 6px;
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--border);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--text-muted);
+  border-radius: 99px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--text);
+}
+
+/* Scrollbar — dark mode */
+html[data-theme="dark"] ::-webkit-scrollbar-track {
+  background: var(--surface);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb {
+  background: rgba(255,255,255,0.2);
+}
+
+html[data-theme="dark"] ::-webkit-scrollbar-thumb:hover {
+  background: rgba(255,255,255,0.35);
+}
+
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--text-muted) var(--border);
+}
