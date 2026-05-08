@@ -1,0 +1,129 @@
+<!DOCTYPE html>
+<html>
+<!--
+Nombre: Jared Rodriguez & Jeramy Alejandrino
+Fecha de creación: 26 de abril de 2026
+Fecha de última edición: 26 de abril de 2026
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Perfil - Smart Budget Online</title>
+  <link rel="stylesheet" href="css/category.css">
+  <link rel="stylesheet" href="css/perfil.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="js/perfil.js"></script>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">Smart<span>Budget</span> Online</div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="Home.html">Hub</a></li>
+      <li><a href="perfil.html" class="active">Perfil</a></li>
+      <li><a href="#" onclick="handleSignOut()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <div class="page-header">
+      <h1>👤 Perfil</h1>
+      <p>Tu información y configuración de cuenta.</p>
+    </div>
+
+    <!-- SECCIÓN 1: INFO BÁSICA -->
+    <div class="section-label">Información básica</div>
+    <div class="perfil-card">
+      <div class="avatar-wrap">
+        <div class="avatar" id="avatar-initials">?</div>
+      </div>
+      <div class="perfil-info">
+        <div class="perfil-row">
+          <span class="perfil-label">Email</span>
+          <span class="perfil-valor" id="p-email">—</span>
+        </div>
+        <div class="perfil-row">
+          <span class="perfil-label">Miembro desde</span>
+          <span class="perfil-valor" id="p-fecha">—</span>
+        </div>
+        <div class="perfil-row">
+          <span class="perfil-label">Último acceso</span>
+          <span class="perfil-valor" id="p-ultimo">—</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 2: ESTADÍSTICAS -->
+    <div class="section-label">Estadísticas</div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-icon">📅</div>
+        <div class="stat-valor" id="s-meses">—</div>
+        <div class="stat-label">Meses activo</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">🎯</div>
+        <div class="stat-valor" id="s-metas">—</div>
+        <div class="stat-label">Metas completadas</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💸</div>
+        <div class="stat-valor" id="s-categoria">—</div>
+        <div class="stat-label">Mayor gasto este mes</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-icon">💰</div>
+        <div class="stat-valor" id="s-ahorros">—</div>
+        <div class="stat-label">Total ahorrado en metas</div>
+      </div>
+    </div>
+
+    <!-- SECCIÓN 3: SEGURIDAD -->
+    <div class="section-label">Seguridad</div>
+    <div class="seguridad-card">
+
+      <div class="seguridad-row">
+        <div class="seguridad-info">
+          <div class="seguridad-titulo">Cambiar contraseña</div>
+          <div class="seguridad-sub">Te enviaremos un email con instrucciones para cambiar tu contraseña.</div>
+        </div>
+        <button class="btn-seguridad" onclick="cambiarPassword()">Enviar email</button>
+      </div>
+
+      <div class="seguridad-divider"></div>
+
+      <div class="seguridad-row">
+        <div class="seguridad-info">
+          <div class="seguridad-titulo">Cerrar sesión</div>
+          <div class="seguridad-sub">Cierra tu sesión en este dispositivo.</div>
+        </div>
+        <button class="btn-seguridad" onclick="handleSignOut()">Cerrar sesión</button>
+      </div>
+
+      <div class="seguridad-divider"></div>
+
+      <div class="seguridad-row">
+        <div class="seguridad-info">
+          <div class="seguridad-titulo danger-text">Eliminar cuenta</div>
+          <div class="seguridad-sub">Esta acción es permanente y no se puede deshacer. Se eliminarán todos tus datos.</div>
+        </div>
+        <button class="btn-seguridad danger" onclick="eliminarCuenta()">Eliminar cuenta</button>
+      </div>
+
+    </div>
+
+    <!-- VOLVER -->
+    <div class="action-row" style="margin-top:1.5rem;">
+      <button class="btn-save" style="background:var(--text-muted);" onclick="window.location.href='Home.html'">Volver al Hub</button>
+    </div>
+
+  </main>
+
+</body>
+</html>
