@@ -1,7 +1,7 @@
 /*
 Nombre: Jared Rodriguez & Jeramy Alejandrino
-Fecha de creación: 26 de abril de 2026
-Fecha de última edición: 26 de abril de 2026
+Fecha de creación: 8 de mayo de 2026
+Fecha de última edición: 8 de mayo de 2026
 */
 
 // ---- SUPABASE INITIALIZATION ----
@@ -144,7 +144,10 @@ async function eliminarCuenta() {
   alert('Tu cuenta ha sido eliminada.');
   window.location.href = 'login.html';
 }
-
+//Burger
+function toggleMenu() {
+  document.getElementById('nav-links').classList.toggle('open');
+}
 // ---- SIGN OUT ----
 async function handleSignOut() {
   await db.auth.signOut();
