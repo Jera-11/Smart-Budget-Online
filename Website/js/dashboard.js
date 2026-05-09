@@ -21,7 +21,11 @@ function fmt(num) { return '$' + (num || 0).toFixed(2); }
 
 // Strips emoji so jsPDF doesn't render garbage characters
 function stripEmoji(str) {
-  return str.replace(/[\u{1F000}-\u{1FFFF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|\u{FE00}-\u{FE0F}|\u{1F900}-\u{1F9FF}]/gu, '').trim();
+  return str
+    .replace(/[\u{1F000}-\u{1FFFF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|\u{FE00}-\u{FE0F}|\u{1F900}-\u{1F9FF}]/gu, '')
+    .replace(/\u200D/g, '')  // remove zero-width joiners
+    .replace(/\uFE0F/g, '')  // remove variation selectors
+    .trim();
 }
 
 async function fetchTotal(tabla, columna, email, mes, anio) {
@@ -421,8 +425,8 @@ const logoDataUrl = await new Promise((resolve) => {
     <text x="20" y="77" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">S</text>
     <text x="44" y="66" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">B</text>
     <text x="68" y="54" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">O</text>
-    <line x1="20" y1="58" x2="76" y2="15" stroke="%23d4751a" stroke-width="2.5" stroke-linecap="round"/>
-    <polyline points="72,23 76,15 67,17" fill="none" stroke="%23d4751a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <line x1="20" y1="58" x2="76" y2="15" stroke="%23dc7a10" stroke-width="2.5" stroke-linecap="round"/>
+    <polyline points="72,23 76,15 67,17" fill="none" stroke="%23dc7a10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
     <text x="88" y="30" font-family="monospace" font-size="16" font-weight="700" fill="%23f4a261" opacity="0.35" text-anchor="middle">$</text>
   </svg>`;
   const img = new Image();
