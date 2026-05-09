@@ -1,7 +1,7 @@
 /*
 Nombre: Jared Rodriguez & Jeramy Alejandrino
 Fecha de creación: 25 de abril de 2026
-Fecha de última edición: 26 de abril de 2026
+Fecha de última edición: 8 de mayo de 2026
 */
 
 // ---- SUPABASE INITIALIZATION ----
@@ -19,12 +19,34 @@ let barrasChartInstance = null;
 // ---- HELPERS ----
 function fmt(num) { return '$' + (num || 0).toFixed(2); }
 
+// Strips emoji so jsPDF doesn't render garbage characters
+function stripEmoji(str) {
+  return str.replace(/[\u{1F000}-\u{1FFFF}|\u{2600}-\u{26FF}|\u{2700}-\u{27BF}|\u{FE00}-\u{FE0F}|\u{1F900}-\u{1F9FF}]/gu, '').trim();
+}
+
 async function fetchTotal(tabla, columna, email, mes, anio) {
   const { data, error } = await db.from(tabla).select(columna)
     .eq('email', email).eq('mes', mes).eq('anio', anio).single();
   if (error || !data) return 0;
   return parseFloat(data[columna]) || 0;
 }
+
+// Flag — only true during PDF export so dark mode is not affected
+let exportingPDF = false;
+
+// White background plugin for Chart.js — only applies during PDF export
+const whiteBgPlugin = {
+  id: 'whiteBg',
+  beforeDraw: (chart) => {
+    if (!exportingPDF) return;
+    const ctx = chart.canvas.getContext('2d');
+    ctx.save();
+    ctx.globalCompositeOperation = 'destination-over';
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, chart.width, chart.height);
+    ctx.restore();
+  }
+};
 
 // ---- DATE SELECTOR ----
 window.addEventListener('DOMContentLoaded', () => {
@@ -166,7 +188,8 @@ async function cargarDashboard() {
             }
           }
         }
-      }
+      },
+      plugins: [whiteBgPlugin]
     });
   }
 
@@ -208,7 +231,8 @@ async function cargarDashboard() {
           }
         }
       }
-    }
+    },
+    plugins: [whiteBgPlugin]
   });
 
   // ===== SECCIÓN 3: PROGRESS BARS =====
@@ -351,12 +375,239 @@ async function cargarDashboard() {
   });
 }
 
-
-//Burger
+// ---- BURGER ----
 function toggleMenu() {
   document.getElementById('nav-links').classList.toggle('open');
 }
 
+// ---- PDF EXPORT ----
+async function exportarPDF() {
+  const { jsPDF } = window.jspdf;
+  const doc = new jsPDF();
+  const mes = parseInt(document.getElementById('month-select').value);
+  const anio = document.getElementById('year-select').value;
+  const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
+                 'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+  const navy  = [26, 26, 46];
+  const gold  = [244, 162, 97];
+  const green = [45, 106, 79];
+  const red   = [193, 18, 31];
+  const gray  = [107, 114, 128];
+
+  // Adds a new page if content is close to the bottom, returns new y
+  function checkPage(y, needed = 20) {
+    if (y + needed > 275) {
+      doc.addPage();
+      doc.setFillColor(...navy);
+      doc.rect(0, 0, 210, 12, 'F');
+      if (logoDataUrl) doc.addImage(logoDataUrl, 'PNG', 2, 1, 10, 10);
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(8);
+      doc.setFont('helvetica', 'normal');
+      doc.text(`SmartBudget Online — Dashboard ${meses[mes]} ${anio}`, 105, 8, { align: 'center' });
+      return 20;
+    }
+    return y;
+  }
+
+  // SVG inlined as data URL — avoids canvas taint from file:// loading
+const logoDataUrl = await new Promise((resolve) => {
+  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+    <rect width="100" height="100" rx="20" fill="%231a1a2e"/>
+    <rect x="11" y="58" width="19" height="28" rx="3" fill="%23f4a261" opacity="0.5"/>
+    <rect x="35" y="40" width="19" height="46" rx="3" fill="%23f4a261" opacity="0.75"/>
+    <rect x="59" y="21" width="19" height="65" rx="3" fill="%23f4a261"/>
+    <text x="20" y="77" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">S</text>
+    <text x="44" y="66" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">B</text>
+    <text x="68" y="54" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">O</text>
+    <line x1="20" y1="58" x2="76" y2="15" stroke="%23d4751a" stroke-width="2.5" stroke-linecap="round"/>
+    <polyline points="72,23 76,15 67,17" fill="none" stroke="%23d4751a" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    <text x="88" y="30" font-family="monospace" font-size="16" font-weight="700" fill="%23f4a261" opacity="0.35" text-anchor="middle">$</text>
+  </svg>`;
+  const img = new Image();
+  img.onload = () => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 64; canvas.height = 64;
+    canvas.getContext('2d').drawImage(img, 0, 0, 64, 64);
+    resolve(canvas.toDataURL('image/png'));
+  };
+  img.onerror = () => resolve(null);
+  img.src = 'data:image/svg+xml,' + svgStr;
+});
+
+  // Header bar
+  doc.setFillColor(...navy);
+  doc.rect(0, 0, 210, 20, 'F');
+  if (logoDataUrl) {
+    doc.addImage(logoDataUrl, 'PNG', 4, 2, 16, 16);
+  }
+  doc.setTextColor(255, 255, 255);
+  doc.setFontSize(13);
+  doc.setFont('helvetica', 'bold');
+  doc.text('SmartBudget Online', 23, 13);
+  doc.setFontSize(9);
+  doc.setFont('helvetica', 'normal');
+  doc.text(`Dashboard — ${meses[mes]} ${anio}`, 196, 13, { align: 'right' });
+
+  // Summary cards
+  let y = 32;
+  doc.setTextColor(...gray);
+  doc.setFontSize(7);
+  doc.setFont('helvetica', 'bold');
+  doc.text('RESUMEN DEL MES', 14, y);
+  y += 6;
+
+  const cards = [
+    { label: 'Ingresos',   id: 'd-ingresos',   color: green },
+    { label: 'Gastos',     id: 'd-gastos',     color: red },
+    { label: 'Deudas',     id: 'd-deudas',     color: red },
+    { label: 'Disponible', id: 'd-disponible', color: navy },
+  ];
+
+  cards.forEach((card, i) => {
+    const x = 14 + i * 47;
+    doc.setFillColor(248, 248, 245);
+    doc.roundedRect(x, y, 43, 18, 2, 2, 'F');
+    doc.setFontSize(7);
+    doc.setTextColor(...gray);
+    doc.setFont('helvetica', 'bold');
+    doc.text(card.label.toUpperCase(), x + 4, y + 6);
+    doc.setFontSize(11);
+    doc.setTextColor(...card.color);
+    doc.setFont('helvetica', 'bold');
+    doc.text(document.getElementById(card.id).textContent, x + 4, y + 14);
+  });
+
+  y += 26;
+
+  // Charts — set flag so whiteBgPlugin fires, then clear it
+  y = checkPage(y, 75);
+  doc.setTextColor(...gray);
+  doc.setFontSize(7);
+  doc.setFont('helvetica', 'bold');
+  doc.text('VISUALIZACIÓN', 14, y);
+  y += 4;
+
+  const donaCanvas = document.getElementById('donaChart');
+  const barrasCanvas = document.getElementById('barrasChart');
+
+  exportingPDF = true;
+  if (donaCanvas && donaCanvas.style.display !== 'none') {
+    donaChartInstance?.update();
+    doc.addImage(donaCanvas.toDataURL('image/png'), 'PNG', 14, y, 88, 62);
+  }
+  if (barrasCanvas) {
+    barrasChartInstance?.update();
+    doc.addImage(barrasCanvas.toDataURL('image/png'), 'PNG', 106, y, 90, 62);
+  }
+  exportingPDF = false;
+  // Redraw charts without white bg so dark mode is restored
+  donaChartInstance?.update();
+  barrasChartInstance?.update();
+  y += 68;
+
+  // Progress bars
+  y = checkPage(y, 20);
+  doc.setTextColor(...gray);
+  doc.setFontSize(7);
+  doc.setFont('helvetica', 'bold');
+  doc.text('PROGRESO POR CATEGORÍA', 14, y);
+  y += 6;
+
+  document.querySelectorAll('.progress-item').forEach(item => {
+    y = checkPage(y, 20);
+    const name    = stripEmoji(item.querySelector('.progress-name')?.textContent || '');
+    const amounts = item.querySelector('.progress-amounts')?.textContent?.trim() || '';
+    const fill    = item.querySelector('.progress-bar-fill');
+    const pct     = fill ? parseFloat(fill.style.width) || 0 : 0;
+
+    doc.setFillColor(245, 245, 240);
+    doc.rect(14, y, 182, 10, 'F');
+    doc.setFontSize(8);
+    doc.setTextColor(...navy);
+    doc.setFont('helvetica', 'normal');
+    doc.text(name, 16, y + 7);
+    doc.setTextColor(...gray);
+    doc.text(amounts, 196, y + 7, { align: 'right' });
+
+    doc.setFillColor(229, 229, 224);
+    doc.roundedRect(14, y + 11, 182, 2.5, 1, 1, 'F');
+    if (pct > 0) {
+      const barColor = pct >= 100 ? red : pct >= 80 ? [244, 162, 97] : green;
+      doc.setFillColor(...barColor);
+      doc.roundedRect(14, y + 11, 182 * (pct / 100), 2.5, 1, 1, 'F');
+    }
+    y += 16;
+  });
+
+  y += 4;
+
+  // Comparison
+  y = checkPage(y, 40);
+  doc.setTextColor(...gray);
+  doc.setFontSize(7);
+  doc.setFont('helvetica', 'bold');
+  doc.text('COMPARACIÓN CON EL MES ANTERIOR', 14, y);
+  y += 6;
+
+  document.querySelectorAll('.comparison-card').forEach((card, i) => {
+    const x = 14 + i * 63;
+    doc.setFillColor(248, 248, 245);
+    doc.roundedRect(x, y, 59, 28, 2, 2, 'F');
+    const rows = card.querySelectorAll('.comparison-row');
+    const diff = card.querySelector('.comparison-diff');
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'bold');
+    doc.setTextColor(...gray);
+    doc.text(card.querySelector('.comparison-label')?.textContent || '', x + 3, y + 6);
+    rows.forEach((row, ri) => {
+      const spans = row.querySelectorAll('span');
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...navy);
+      doc.text(spans[0]?.textContent || '', x + 3, y + 12 + ri * 6);
+      doc.text(spans[1]?.textContent || '', x + 56, y + 12 + ri * 6, { align: 'right' });
+    });
+    if (diff) {
+      const spans = diff.querySelectorAll('span');
+      // Replace unicode arrows with ASCII — helvetica can't render them
+      const txt = (spans[1]?.textContent || '')
+        .replace('↑', '+')
+        .replace('↓', '-')
+        .replace('—', '=');
+      const isGreen = spans[1]?.classList.contains('diff-green');
+      const isRed   = spans[1]?.classList.contains('diff-red');
+      // "Diferencia" label
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...gray);
+      doc.text('Diferencia', x + 3, y + 25);
+      // Diff value
+      doc.setFont('helvetica', 'bold');
+      const diffColor = isGreen ? green : isRed ? red : gold;
+      doc.setTextColor(...diffColor);
+      doc.text(txt, x + 56, y + 25, { align: 'right' });
+    }
+  });
+
+  // Footer on every page
+  const pageCount = doc.getNumberOfPages();
+  for (let p = 1; p <= pageCount; p++) {
+    doc.setPage(p);
+    doc.setFillColor(...navy);
+    doc.rect(0, 285, 210, 12, 'F');
+    doc.setTextColor(255, 255, 255);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'normal');
+    doc.text(
+      `Exportado el ${new Date().toLocaleDateString('es-PR')} — Pág. ${p} de ${pageCount}`,
+      14, 292
+    );
+    doc.setFont('helvetica', 'bold');
+    doc.text('smart-budget-online.vercel.app', 196, 292, { align: 'right' });
+  }
+
+  doc.save(`dashboard_${meses[mes]}_${anio}.pdf`);
+}
 
 // ---- SIGN OUT ----
 async function handleSignOut() {
