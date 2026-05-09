@@ -128,13 +128,31 @@ async function eliminarCuenta() {
   const email = user.email;
 
   const tablas = [
-    'deudas', 'ingresos', 'hogar', 'transportacion', 'salud',
-    'alimentos', 'familia', 'proteccion', 'ahorros',
-    'otras_deudas', 'otros_ingresos', 'otros_ahorros',
-    'otros_hogar', 'otros_transportacion', 'otros_salud',
-    'otros_alimentos', 'otros_familia', 'otros_proteccion',
-    'metas_ahorros', 'presupuesto_planeado', 'usuarios'
-  ];
+  'deudas',
+  'ingresos',
+  'hogar',
+  'transportacion',
+  'salud',
+  'alimentos',
+  'familia',
+  'proteccion',
+  'ahorros',
+  'entretenimiento_otros',
+  'resumen',
+  'tarjetas',
+  'otras_deudas',
+  'otros_ingresos',
+  'otros_ahorros',
+  'otros_hogar',
+  'otros_transportacion',
+  'otros_salud',
+  'otros_alimentos',
+  'otros_familia',
+  'otros_proteccion',
+  'metas_ahorros',
+  'presupuesto_planeado',
+  'usuarios'
+];
 
   for (const tabla of tablas) {
     await db.from(tabla).delete().eq('email', email);
