@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html>
+<!--
+Nombre: Jared Rodriguez & Jeramy Alejandrino
+Fecha de creación: 26 de abril de 2026
+Fecha de última edición: 26 de abril de 2026
+-->
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tarjetas de Crédito - Smart Budget Online</title>
+  <link rel="stylesheet" href="css/category.css">
+  <link rel="stylesheet" href="css/tarjetas.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="js/tarjetas.js"></script>
+</head>
+
+<body>
+
+  <!-- NAVBAR -->
+  <nav>
+    <div class="nav-logo">Smart<span>Budget</span> Online</div>
+    <ul class="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="Home.html">Hub</a></li>
+      <li><a href="#">Perfil</a></li>
+      <li><a href="#" onclick="handleSignOut()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <!-- MAIN -->
+  <main>
+
+    <div class="page-header">
+      <h1>💳 Tarjetas de Crédito</h1>
+      <p>Rastrea tus tarjetas, balances y fechas de pago.</p>
+    </div>
+
+    <!-- RESUMEN TOTAL -->
+    <div class="resumen-tarjetas">
+      <div class="resumen-item">
+        <div class="resumen-label">Total de deuda</div>
+        <div class="resumen-valor red" id="r-balance">$0.00</div>
+      </div>
+      <div class="resumen-divider"></div>
+      <div class="resumen-item">
+        <div class="resumen-label">Crédito disponible</div>
+        <div class="resumen-valor green" id="r-disponible">$0.00</div>
+      </div>
+      <div class="resumen-divider"></div>
+      <div class="resumen-item">
+        <div class="resumen-label">Límite total</div>
+        <div class="resumen-valor" id="r-limite">$0.00</div>
+      </div>
+      <div class="resumen-divider"></div>
+      <div class="resumen-item">
+        <div class="resumen-label">Utilización</div>
+        <div class="resumen-valor" id="r-utilizacion">0%</div>
+      </div>
+    </div>
+
+    <!-- GRÁFICAS -->
+    <div class="section-label">Comparación visual</div>
+    <div class="charts-row">
+
+      <!-- Dona: utilización total -->
+      <div class="chart-card">
+        <div class="chart-title">Utilización Total</div>
+        <div class="chart-subtitle">Balance vs crédito disponible</div>
+        <div class="dona-wrap">
+          <canvas id="donaChart"></canvas>
+        </div>
+        <div id="dona-empty" class="chart-empty" style="display:none;">Sin tarjetas registradas</div>
+      </div>
+
+      <!-- Barras: balance por tarjeta -->
+      <div class="chart-card chart-card-wide">
+        <div class="chart-title">Balance por Tarjeta</div>
+        <div class="chart-subtitle">Balance actual vs límite de crédito</div>
+        <div class="barras-wrap">
+          <canvas id="barrasChart"></canvas>
+        </div>
+        <div id="barras-empty" class="chart-empty" style="display:none;">Sin tarjetas registradas</div>
+      </div>
+
+    </div>
+
+    <!-- TABLA COMPARATIVA -->
+    <div class="section-label">Tabla comparativa</div>
+    <div class="tabla-wrap">
+      <table class="tabla-tarjetas">
+        <thead>
+          <tr>
+            <th>Tarjeta</th>
+            <th>Límite</th>
+            <th>Balance</th>
+            <th>Disponible</th>
+            <th>Utilización</th>
+            <th>APR</th>
+            <th>Interés/mes</th>
+            <th>Próximo pago</th>
+          </tr>
+        </thead>
+        <tbody id="tabla-body">
+          <tr><td colspan="8" class="tabla-empty">Sin tarjetas registradas</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <!-- AÑADIR TARJETA -->
+    <div class="section-label">Añadir tarjeta</div>
+    <div class="nueva-card">
+      <div class="nueva-grid">
+        <div class="form-group">
+          <label>Nombre de la tarjeta</label>
+          <input type="text" id="t-nombre" placeholder="Ej: Visa Banco Popular">
+        </div>
+        <div class="form-group">
+          <label>Límite de crédito</label>
+          <div class="field-input-wrap">
+            <span class="field-symbol">$</span>
+            <input type="number" class="field-input" id="t-limite" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Balance actual</label>
+          <div class="field-input-wrap">
+            <span class="field-symbol">$</span>
+            <input type="number" class="field-input" id="t-balance" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>APR (%) <span class="opcional">(opcional)</span></label>
+          <div class="field-input-wrap">
+            <span class="field-symbol">%</span>
+            <input type="number" class="field-input" id="t-apr" placeholder="0.00" min="0" step="0.01">
+          </div>
+        </div>
+        <div class="form-group">
+          <label>Fecha de pago <span class="opcional">(opcional)</span></label>
+          <input type="date" id="t-fecha">
+        </div>
+      </div>
+      <div class="nueva-actions">
+        <button class="btn-save" onclick="agregarTarjeta()">+ Añadir Tarjeta</button>
+      </div>
+    </div>
+
+    <!-- LISTA DE TARJETAS -->
+    <div class="section-label">Mis tarjetas</div>
+    <div id="tarjetas-lista"></div>
+
+    <!-- VOLVER -->
+    <div class="action-row" style="margin-top:1.5rem;">
+      <button class="btn-save" style="background:var(--text-muted);" onclick="window.location.href='Home.html'">Volver al Hub</button>
+    </div>
+
+  </main>
+
+</body>
+</html>
