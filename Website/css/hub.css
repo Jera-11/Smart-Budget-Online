@@ -243,7 +243,6 @@ main {
 .cat-btn.familia      { border-top: 3px solid var(--accent-yellow); }
 .cat-btn.proteccion   { border-top: 3px solid var(--accent-green); }
 .cat-btn.ingresos     { border-top: 3px solid var(--accent-green); }
-.cat-btn.tarjetas     { border-top: 3px solid var(--accent-red); }
 
 /* BOTTOM ROW */
 .bottom-row {

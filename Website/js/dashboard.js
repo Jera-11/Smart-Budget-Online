@@ -384,8 +384,35 @@ function toggleMenu() {
   document.getElementById('nav-links').classList.toggle('open');
 }
 
-// ---- PDF EXPORT ----
-async function exportarPDF() {
+// ---- BUTTON LOADING STATE ----
+function setButtonLoading(btn, loading) {
+  if (loading) {
+    btn.dataset.original = btn.textContent;
+    btn.textContent = 'Generando...';
+    btn.disabled = true;
+    btn.style.opacity = '0.7';
+  } else {
+    btn.textContent = btn.dataset.original || btn.textContent;
+    btn.disabled = false;
+    btn.style.opacity = '';
+  }
+}
+
+// ---- PDF EXPORT — public entry points ----
+async function exportarPDF(btn) {
+  setButtonLoading(btn, true);
+  try { await _generarPDF(false); }
+  finally { setButtonLoading(btn, false); }
+}
+
+async function exportarPDFConAnual(btn) {
+  setButtonLoading(btn, true);
+  try { await _generarPDF(true); }
+  finally { setButtonLoading(btn, false); }
+}
+
+// ---- PDF EXPORT — generator ----
+async function _generarPDF(includeAnual) {
   const { jsPDF } = window.jspdf;
   const doc = new jsPDF();
   const mes = parseInt(document.getElementById('month-select').value);
@@ -398,6 +425,12 @@ async function exportarPDF() {
   const green = [45, 106, 79];
   const red   = [193, 18, 31];
   const gray  = [107, 114, 128];
+
+  function fmtShort(num) {
+    if (num === 0) return '-';
+    if (num >= 1000) return '$' + (num / 1000).toFixed(1) + 'k';
+    return '$' + num.toFixed(0);
+  }
 
   // Adds a new page if content is close to the bottom, returns new y
   function checkPage(y, needed = 20) {
@@ -416,29 +449,29 @@ async function exportarPDF() {
   }
 
   // SVG inlined as data URL — avoids canvas taint from file:// loading
-const logoDataUrl = await new Promise((resolve) => {
-  const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
-    <rect width="100" height="100" rx="20" fill="%231a1a2e"/>
-    <rect x="11" y="58" width="19" height="28" rx="3" fill="%23f4a261" opacity="0.5"/>
-    <rect x="35" y="40" width="19" height="46" rx="3" fill="%23f4a261" opacity="0.75"/>
-    <rect x="59" y="21" width="19" height="65" rx="3" fill="%23f4a261"/>
-    <text x="20" y="77" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">S</text>
-    <text x="44" y="66" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">B</text>
-    <text x="68" y="54" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">O</text>
-    <line x1="20" y1="58" x2="76" y2="15" stroke="%23dc7a10" stroke-width="2.5" stroke-linecap="round"/>
-    <polyline points="72,23 76,15 67,17" fill="none" stroke="%23dc7a10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
-    <text x="88" y="30" font-family="monospace" font-size="16" font-weight="700" fill="%23f4a261" opacity="0.35" text-anchor="middle">$</text>
-  </svg>`;
-  const img = new Image();
-  img.onload = () => {
-    const canvas = document.createElement('canvas');
-    canvas.width = 64; canvas.height = 64;
-    canvas.getContext('2d').drawImage(img, 0, 0, 64, 64);
-    resolve(canvas.toDataURL('image/png'));
-  };
-  img.onerror = () => resolve(null);
-  img.src = 'data:image/svg+xml,' + svgStr;
-});
+  const logoDataUrl = await new Promise((resolve) => {
+    const svgStr = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+      <rect width="100" height="100" rx="20" fill="%231a1a2e"/>
+      <rect x="11" y="58" width="19" height="28" rx="3" fill="%23f4a261" opacity="0.5"/>
+      <rect x="35" y="40" width="19" height="46" rx="3" fill="%23f4a261" opacity="0.75"/>
+      <rect x="59" y="21" width="19" height="65" rx="3" fill="%23f4a261"/>
+      <text x="20" y="77" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">S</text>
+      <text x="44" y="66" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">B</text>
+      <text x="68" y="54" font-family="monospace" font-size="11" font-weight="700" fill="%231a1a2e" text-anchor="middle">O</text>
+      <line x1="20" y1="58" x2="76" y2="15" stroke="%23dc7a10" stroke-width="2.5" stroke-linecap="round"/>
+      <polyline points="72,23 76,15 67,17" fill="none" stroke="%23dc7a10" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+      <text x="88" y="30" font-family="monospace" font-size="16" font-weight="700" fill="%23f4a261" opacity="0.35" text-anchor="middle">$</text>
+    </svg>`;
+    const img = new Image();
+    img.onload = () => {
+      const canvas = document.createElement('canvas');
+      canvas.width = 64; canvas.height = 64;
+      canvas.getContext('2d').drawImage(img, 0, 0, 64, 64);
+      resolve(canvas.toDataURL('image/png'));
+    };
+    img.onerror = () => resolve(null);
+    img.src = 'data:image/svg+xml,' + svgStr;
+  });
 
   // Header bar
   doc.setFillColor(...navy);
@@ -548,7 +581,7 @@ const logoDataUrl = await new Promise((resolve) => {
   y += 4;
 
   // Comparison
-  y = checkPage(y, 40);
+  y = checkPage(y, 55);
   doc.setTextColor(...gray);
   doc.setFontSize(7);
   doc.setFont('helvetica', 'bold');
@@ -593,24 +626,270 @@ const logoDataUrl = await new Promise((resolve) => {
     }
   });
 
-  // Footer on every page
+  // ===== ANNUAL PAGES (landscape) =====
+  if (includeAnual) {
+    const { data: { user } } = await db.auth.getUser();
+    const email   = user.email;
+    const anioNum = parseInt(anio);
+    const mesesNum   = [1,2,3,4,5,6,7,8,9,10,11,12];
+    const MESES_CORTOS = ['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic'];
+
+    const fetchAll = async (tabla, columna) =>
+      Promise.all(mesesNum.map(m => fetchTotal(tabla, columna, email, m, anioNum)));
+
+    const [
+      ingresosArr, deudasArr, hogarArr, transpArr,
+      saludArr, alimentosArr, familiaArr, proteccionArr, ahorrosArr
+    ] = await Promise.all([
+      fetchAll('ingresos',       'Total_ingresos'),
+      fetchAll('deudas',         'Total_deudas'),
+      fetchAll('hogar',          'Total_hogar'),
+      fetchAll('transportacion', 'Total_transp'),
+      fetchAll('salud',          'Total_salud'),
+      fetchAll('alimentos',      'Total_alimentos'),
+      fetchAll('familia',        'Total_familia'),
+      fetchAll('proteccion',     'Total_protec'),
+      fetchAll('ahorros',        'Total_ahorros'),
+    ]);
+
+    const gastosArr     = mesesNum.map((_, i) =>
+      hogarArr[i] + transpArr[i] + saludArr[i] + alimentosArr[i] +
+      familiaArr[i] + proteccionArr[i] + ahorrosArr[i]
+    );
+    const disponibleArr = mesesNum.map((_, i) =>
+      ingresosArr[i] - deudasArr[i] - gastosArr[i]
+    );
+    const sumArr = arr => arr.reduce((a, b) => a + b, 0);
+    const totalIngresos   = sumArr(ingresosArr);
+    const totalGastos     = sumArr(gastosArr);
+    const totalDeudas     = sumArr(deudasArr);
+    const totalDisponible = sumArr(disponibleArr);
+
+    // Portrait header helper for annual pages
+    const PW = 210;
+    function drawAnualHeader(title) {
+      doc.setFillColor(...navy);
+      doc.rect(0, 0, PW, 20, 'F');
+      if (logoDataUrl) doc.addImage(logoDataUrl, 'PNG', 4, 2, 16, 16);
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(13);
+      doc.setFont('helvetica', 'bold');
+      doc.text('SmartBudget Online', 23, 13);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      doc.text(title, PW - 14, 13, { align: 'right' });
+    }
+
+    // --- Annual page 1: summary cards (2x2) + line chart ---
+    doc.addPage();
+    drawAnualHeader(`Resumen Anual ${anio}`);
+
+    let ay = 32;
+    doc.setTextColor(...gray);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'bold');
+    doc.text('TOTALES DEL AÑO', 14, ay);
+    ay += 6;
+
+    const anualCards = [
+      { label: 'Ingresos Totales', val: fmt(totalIngresos),  color: green },
+      { label: 'Gastos Totales',   val: fmt(totalGastos),    color: red },
+      { label: 'Deudas Totales',   val: fmt(totalDeudas),    color: red },
+      { label: 'Disponible Total',
+        val: totalDisponible >= 0 ? fmt(totalDisponible) : '-' + fmt(Math.abs(totalDisponible)),
+        color: totalDisponible > 0 ? green : totalDisponible < 0 ? red : gray },
+    ];
+
+    anualCards.forEach((card, i) => {
+      const col  = i % 2;
+      const row  = Math.floor(i / 2);
+      const x    = 14 + col * 92;
+      const cardY = ay + row * 24;
+      doc.setFillColor(248, 248, 245);
+      doc.roundedRect(x, cardY, 88, 18, 2, 2, 'F');
+      doc.setFontSize(7);
+      doc.setTextColor(...gray);
+      doc.setFont('helvetica', 'bold');
+      doc.text(card.label.toUpperCase(), x + 4, cardY + 6);
+      doc.setFontSize(11);
+      doc.setTextColor(...card.color);
+      doc.setFont('helvetica', 'bold');
+      doc.text(card.val, x + 4, cardY + 14);
+    });
+
+    ay += 54;
+    doc.setTextColor(...gray);
+    doc.setFontSize(7);
+    doc.setFont('helvetica', 'bold');
+    doc.text('TENDENCIA MENSUAL', 14, ay);
+    ay += 4;
+
+    // Render line chart offscreen
+    const offCanvas = document.createElement('canvas');
+    offCanvas.width = 900; offCanvas.height = 400;
+    offCanvas.style.position = 'absolute';
+    offCanvas.style.left = '-9999px';
+    document.body.appendChild(offCanvas);
+
+    const tempChart = new Chart(offCanvas, {
+      type: 'line',
+      data: {
+        labels: MESES_CORTOS,
+        datasets: [
+          { label: 'Ingresos', data: ingresosArr, borderColor: '#2d6a4f', backgroundColor: 'rgba(45,106,79,0.08)', tension: 0.4, fill: true, pointRadius: 4, borderWidth: 2.5 },
+          { label: 'Gastos',   data: gastosArr,   borderColor: '#f4a261', backgroundColor: 'rgba(244,162,97,0.08)', tension: 0.4, fill: true, pointRadius: 4, borderWidth: 2.5 },
+          { label: 'Deudas',   data: deudasArr,   borderColor: '#c1121f', backgroundColor: 'rgba(193,18,31,0.08)', tension: 0.4, fill: true, pointRadius: 4, borderWidth: 2.5 },
+        ]
+      },
+      options: {
+        responsive: false, animation: false,
+        plugins: { legend: { position: 'top', labels: { font: { size: 14 }, padding: 16, boxWidth: 14 } } },
+        scales: {
+          x: { grid: { display: false }, ticks: { font: { size: 13 } } },
+          y: { ticks: { callback: (v) => '$' + v.toLocaleString(), font: { size: 12 } } }
+        }
+      },
+      plugins: [{ id: 'whiteBgOff', beforeDraw: (chart) => {
+        const ctx = chart.canvas.getContext('2d');
+        ctx.save();
+        ctx.globalCompositeOperation = 'destination-over';
+        ctx.fillStyle = '#ffffff';
+        ctx.fillRect(0, 0, chart.width, chart.height);
+        ctx.restore();
+      }}]
+    });
+
+    await new Promise(r => setTimeout(r, 200));
+    doc.addImage(offCanvas.toDataURL('image/png'), 'PNG', 14, ay, 182, 110);
+    tempChart.destroy();
+    document.body.removeChild(offCanvas);
+
+    // Build rows array once, reused by both half-tables
+    const filas = [
+      { label: 'Ingresos',     datos: ingresosArr,   clase: 'ingresos',   total: totalIngresos },
+      { label: 'Deudas',       datos: deudasArr,      clase: 'deudas',     total: totalDeudas },
+      { label: 'Hogar',        datos: hogarArr,       clase: 'gastos',     total: sumArr(hogarArr) },
+      { label: 'Transp.',      datos: transpArr,      clase: 'gastos',     total: sumArr(transpArr) },
+      { label: 'Salud',        datos: saludArr,       clase: 'gastos',     total: sumArr(saludArr) },
+      { label: 'Alimentos',    datos: alimentosArr,   clase: 'gastos',     total: sumArr(alimentosArr) },
+      { label: 'Familia',      datos: familiaArr,     clase: 'gastos',     total: sumArr(familiaArr) },
+      { label: 'Proteccion',   datos: proteccionArr,  clase: 'gastos',     total: sumArr(proteccionArr) },
+      { label: 'Ahorros',      datos: ahorrosArr,     clase: 'gastos',     total: sumArr(ahorrosArr) },
+      { label: 'Total Gastos', datos: gastosArr,      clase: 'gastos',     total: totalGastos },
+      { label: 'Disponible',   datos: disponibleArr,  clase: 'disponible', total: totalDisponible },
+    ];
+
+    // Draw a half-year portrait table
+    function drawHalfTable(colStart, colEnd, showTotal, pageTitle) {
+      doc.addPage();
+      drawAnualHeader(pageTitle);
+      let ty = 32;
+      doc.setTextColor(...gray);
+      doc.setFontSize(7);
+      doc.setFont('helvetica', 'bold');
+      doc.text('DETALLE POR MES', 14, ty);
+      ty += 5;
+
+      const numCols = colEnd - colStart + 1;
+      const usable  = 182;
+      const colCat  = 42;
+      const colMes  = showTotal ? 19 : 23;
+      const colTot  = showTotal ? (usable - colCat - numCols * colMes) : 0;
+      const tableX  = 14;
+
+      // Header row
+      doc.setFillColor(...navy);
+      doc.rect(tableX, ty, usable, 8, 'F');
+      doc.setTextColor(255, 255, 255);
+      doc.setFontSize(6.5);
+      doc.setFont('helvetica', 'bold');
+      doc.text('CATEGORÍA', tableX + 2, ty + 5.5);
+      for (let i = colStart; i <= colEnd; i++) {
+        const x = tableX + colCat + (i - colStart) * colMes;
+        doc.text(MESES_CORTOS[i].toUpperCase(), x + colMes / 2, ty + 5.5, { align: 'center' });
+      }
+      if (showTotal) {
+        const tx = tableX + colCat + numCols * colMes;
+        doc.text('TOTAL', tx + colTot / 2, ty + 5.5, { align: 'center' });
+      }
+      ty += 8;
+
+      filas.forEach((fila, rowIdx) => {
+        const isDisp = fila.clase === 'disponible';
+        const isIng  = fila.clase === 'ingresos';
+        const isTot  = fila.label === 'Total Gastos';
+
+        if (rowIdx % 2 === 0 || isDisp) {
+          doc.setFillColor(isDisp ? 240 : 248, isDisp ? 240 : 248, isDisp ? 235 : 245);
+          doc.rect(tableX, ty, usable, 7.5, 'F');
+        }
+
+        doc.setFontSize(6.5);
+        doc.setFont('helvetica', isDisp || isTot ? 'bold' : 'normal');
+        doc.setTextColor(...navy);
+        doc.text(fila.label, tableX + 2, ty + 5.2);
+
+        for (let i = colStart; i <= colEnd; i++) {
+          const val = fila.datos[i];
+          const x   = tableX + colCat + (i - colStart) * colMes;
+          const txt = val === 0 ? '-' : fmtShort(val);
+          let color;
+          if (isDisp)     color = val > 0 ? green : val < 0 ? red : gray;
+          else if (isIng) color = val === 0 ? [200,200,200] : green;
+          else            color = val === 0 ? [200,200,200] : red;
+          doc.setTextColor(...color);
+          doc.setFont('helvetica', 'normal');
+          doc.text(txt, x + colMes / 2, ty + 5.2, { align: 'center' });
+        }
+
+        if (showTotal) {
+          const tx = tableX + colCat + numCols * colMes;
+          const totalTxt = isDisp
+            ? (fila.total < 0 ? '-' + fmt(Math.abs(fila.total)) : fmt(fila.total))
+            : fmt(fila.total);
+          let totalColor;
+          if (isDisp)     totalColor = fila.total > 0 ? green : fila.total < 0 ? red : gray;
+          else if (isIng) totalColor = green;
+          else            totalColor = red;
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(...totalColor);
+          doc.text(totalTxt, tx + colTot / 2, ty + 5.2, { align: 'center' });
+        }
+
+        doc.setDrawColor(229, 229, 224);
+        doc.line(tableX, ty + 7.5, tableX + usable, ty + 7.5);
+        ty += 7.5;
+      });
+    }
+
+    drawHalfTable(0, 5, false, `Detalle Ene–Jun ${anio}`);
+    drawHalfTable(6, 11, true,  `Detalle Jul–Dic ${anio} + Total`);
+  } // end if (includeAnual)
+
+  // ===== FOOTERS on all pages =====
   const pageCount = doc.getNumberOfPages();
   for (let p = 1; p <= pageCount; p++) {
     doc.setPage(p);
+    const pw = doc.internal.pageSize.getWidth();
+    const ph = doc.internal.pageSize.getHeight();
     doc.setFillColor(...navy);
-    doc.rect(0, 285, 210, 12, 'F');
+    doc.rect(0, ph - 12, pw, 12, 'F');
     doc.setTextColor(255, 255, 255);
     doc.setFontSize(7);
     doc.setFont('helvetica', 'normal');
     doc.text(
       `Exportado el ${new Date().toLocaleDateString('es-PR')} — Pág. ${p} de ${pageCount}`,
-      14, 292
+      14, ph - 5
     );
     doc.setFont('helvetica', 'bold');
-    doc.text('smart-budget-online.vercel.app', 196, 292, { align: 'right' });
+    doc.text('smart-budget-online.vercel.app', pw - 14, ph - 5, { align: 'right' });
   }
 
-  doc.save(`dashboard_${meses[mes]}_${anio}.pdf`);
+  const filename = includeAnual
+    ? `dashboard_y_anual_${meses[mes]}_${anio}.pdf`
+    : `dashboard_${meses[mes]}_${anio}.pdf`;
+
+  doc.save(filename);
 }
 
 // ---- SIGN OUT ----

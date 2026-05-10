@@ -3,7 +3,7 @@
 <!--
 Nombre: Jared Rodriguez & Jeramy Alejandrino
 Fecha de creación: 25 de abril de 2026
-Fecha de última edición: 7 de mayo de 2026
+Fecha de última edición: 9 de mayo de 2026
 -->
 
 <head>
@@ -146,10 +146,10 @@ Fecha de última edición: 7 de mayo de 2026
     <div class="section-label">Comparación con el mes anterior</div>
     <div class="comparison-grid" id="comparison-grid"></div>
 	
-	<div class="action-row" style="margin-top:1.5rem; gap:0.75rem;">
-      <button class="btn-secondary" onclick="exportarPDF()">⬇ Exportar PDF</button>
-      <!-- existing volver button -->
-    </div>
+	<div class="action-row" style="display:flex; justify-content:flex-end; gap:0.75rem;">
+	  <button class="btn-secondary" onclick="exportarPDF(this)">⬇ Exportar mes</button>
+	  <button class="btn-save" onclick="exportarPDFConAnual(this)">⬇ Exportar mes + anual</button>
+	</div>
 
   </main>
   
