@@ -496,3 +496,382 @@ footer p, footer a {
   font-size: 0.8rem; /* ADD — shrink text on small screens */
   white-space: nowrap; /* ADD — keep each item on one line */
 }
+
+/* =============================================================
+   RECURRING / RECURRENTES FEATURE
+   ============================================================= */
+
+/* --- Recurring toggle button on each field card --- */
+.recur-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  border: 1.5px solid var(--border);
+  background: var(--bg);
+  color: var(--text-muted);
+  cursor: pointer;
+  padding: 0;
+  flex-shrink: 0;
+  transition: border-color 0.2s, color 0.2s, background 0.2s, transform 0.15s;
+  margin-left: auto;
+}
+
+.recur-btn:hover {
+  border-color: var(--accent-green);
+  color: var(--accent-green);
+  transform: rotate(30deg);
+}
+
+.recur-btn.active {
+  border-color: var(--accent-green);
+  background: var(--accent-green);
+  color: #fff;
+}
+
+.recur-btn.active:hover {
+  opacity: 0.85;
+  transform: rotate(30deg);
+}
+
+/* --- Visual indicator on recurring field cards --- */
+.field-card.recurring {
+  border-color: var(--accent-green);
+  box-shadow: 0 0 0 1px var(--accent-green), var(--shadow);
+}
+
+/* --- Modal overlay --- */
+.recur-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(26, 26, 46, 0.45);
+  backdrop-filter: blur(2px);
+  z-index: 1000;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+  opacity: 0;
+  transition: opacity 0.2s ease;
+  pointer-events: none;
+}
+
+.recur-overlay.hidden {
+  display: none;
+}
+
+.recur-overlay.visible {
+  opacity: 1;
+  pointer-events: all;
+}
+
+/* --- Modal panel --- */
+.recur-panel {
+  background: var(--surface);
+  border: 1.5px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 16px 48px rgba(0, 0, 0, 0.18);
+  padding: 1.5rem;
+  width: 100%;
+  max-width: 380px;
+  transform: translateY(12px);
+  transition: transform 0.2s ease;
+}
+
+.recur-overlay.visible .recur-panel {
+  transform: translateY(0);
+}
+
+/* --- Panel header --- */
+.recur-panel-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+}
+
+.recur-panel-title {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: var(--text);
+}
+
+.recur-close {
+  background: none;
+  border: none;
+  color: var(--text-muted);
+  font-size: 1rem;
+  cursor: pointer;
+  padding: 0.25rem 0.4rem;
+  border-radius: 6px;
+  line-height: 1;
+  transition: background 0.15s, color 0.15s;
+}
+
+.recur-close:hover {
+  background: var(--bg);
+  color: var(--text);
+}
+
+/* --- Field info block --- */
+.recur-field-info {
+  background: var(--bg);
+  border: 1.5px solid var(--border);
+  border-radius: 10px;
+  padding: 0.85rem 1rem;
+  margin-bottom: 1.25rem;
+  text-align: center;
+}
+
+.recur-field-name {
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  margin-bottom: 0.3rem;
+}
+
+.recur-amount-display {
+  font-family: 'DM Mono', monospace;
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1;
+  margin-bottom: 0.2rem;
+}
+
+.recur-amount-label {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+/* --- Toggle row --- */
+.recur-toggle-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1rem;
+}
+
+.recur-toggle-label {
+  font-size: 0.9rem;
+  font-weight: 600;
+  color: var(--text);
+}
+
+/* iOS-style toggle switch */
+.recur-switch {
+  position: relative;
+  display: inline-block;
+  width: 42px;
+  height: 24px;
+  flex-shrink: 0;
+}
+
+.recur-switch input {
+  opacity: 0;
+  width: 0;
+  height: 0;
+  position: absolute;
+}
+
+.recur-slider {
+  position: absolute;
+  inset: 0;
+  background: var(--border);
+  border-radius: 24px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.recur-slider::before {
+  content: '';
+  position: absolute;
+  width: 18px;
+  height: 18px;
+  left: 3px;
+  top: 3px;
+  background: #fff;
+  border-radius: 50%;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.2);
+  transition: transform 0.2s;
+}
+
+.recur-switch input:checked + .recur-slider {
+  background: var(--accent-green);
+}
+
+.recur-switch input:checked + .recur-slider::before {
+  transform: translateX(18px);
+}
+
+/* --- End-date section --- */
+.recur-end-section {
+  display: none;
+  margin-bottom: 1rem;
+}
+
+.recur-divider {
+  height: 1px;
+  background: var(--border);
+  margin-bottom: 1rem;
+}
+
+.recur-end-label {
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--text-muted);
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  margin-bottom: 0.6rem;
+}
+
+.recur-radio-group {
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  margin-bottom: 0.75rem;
+}
+
+.recur-radio-option {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  cursor: pointer;
+  font-size: 0.875rem;
+  color: var(--text);
+}
+
+.recur-radio-option input[type="radio"] {
+  accent-color: var(--accent-green);
+  width: 15px;
+  height: 15px;
+  cursor: pointer;
+  flex-shrink: 0;
+}
+
+.recur-date-row {
+  display: none;
+  gap: 0.5rem;
+  margin-top: 0.5rem;
+}
+
+.recur-select {
+  flex: 1;
+  border: 1.5px solid var(--border);
+  border-radius: 7px;
+  padding: 0.4rem 0.6rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.85rem;
+  color: var(--text);
+  background: var(--bg);
+  outline: none;
+  cursor: pointer;
+  transition: border-color 0.2s;
+}
+
+.recur-select:focus {
+  border-color: var(--accent-green);
+}
+
+/* --- Info text --- */
+.recur-info-text {
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  line-height: 1.5;
+  margin-bottom: 1.25rem;
+  padding: 0.6rem 0.75rem;
+  background: var(--bg);
+  border-radius: 7px;
+  border-left: 3px solid var(--accent-green);
+}
+
+/* --- Action buttons --- */
+.recur-panel-actions {
+  display: flex;
+  gap: 0.6rem;
+  justify-content: flex-end;
+}
+
+.recur-action-cancel {
+  background: var(--surface);
+  color: var(--text);
+  border: 1.5px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 1.1rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+}
+
+.recur-action-cancel:hover {
+  border-color: var(--text-muted);
+  background: var(--bg);
+}
+
+.recur-action-save {
+  background: var(--accent-green);
+  color: #fff;
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1.25rem;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: opacity 0.2s, transform 0.15s;
+}
+
+.recur-action-save:hover {
+  opacity: 0.88;
+  transform: translateY(-1px);
+}
+
+/* --- Toast notification --- */
+.recur-toast {
+  position: fixed;
+  bottom: 1.5rem;
+  left: 50%;
+  transform: translateX(-50%) translateY(6px);
+  background: var(--primary);
+  color: #fff;
+  font-family: 'DM Sans', sans-serif;
+  font-size: 0.875rem;
+  font-weight: 500;
+  padding: 0.65rem 1.25rem;
+  border-radius: 999px;
+  box-shadow: 0 4px 16px rgba(0,0,0,0.22);
+  z-index: 2000;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.25s ease, transform 0.25s ease;
+  white-space: nowrap;
+}
+
+.recur-toast.success {
+  background: var(--accent-green);
+}
+
+.recur-toast.show {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0);
+}
+
+@media (max-width: 480px) {
+  .recur-panel {
+    padding: 1.25rem;
+    border-radius: 12px;
+  }
+
+  .recur-amount-display {
+    font-size: 1.25rem;
+  }
+}
