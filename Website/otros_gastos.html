@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html>
+<!--
+Nombre: Jared Rodriguez & Jeramy Alejandrino
+Fecha de creación: 10 de mayo de 2026
+Fecha de última edición: 10 de mayo de 2026
+-->
+
+<head>
+  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="apple-touch-icon" href="favicon.svg">
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Otros Gastos - Smart Budget Online</title>
+  <script src="js/theme.js"></script>
+  <link rel="stylesheet" href="css/theme.css" />
+  <link rel="stylesheet" href="css/category.css">
+  <script src="https://unpkg.com/@supabase/supabase-js@2"></script>
+  <script>
+    window.CATEGORY_CONFIG = {
+      table: 'gastos_otros',
+      otherTable: 'gastos_otros_items',
+      fields: [],
+      totalField: 'Total_otros_gastos',
+      otherContainerId: 'otros-container',
+      otherDefaultName: 'Otro gasto',
+      addFnName: 'addOtro',
+      removeFnName: 'removeOtro'
+    };
+  </script>
+  <script src="js/category.js" defer></script>
+</head>
+
+<body>
+  <nav>
+    <a href="Home.html" class="nav-logo">Smart<span>Budget</span> Online</a>
+    <button class="burger" id="burger" onclick="toggleMenu()" aria-label="Menú">
+      <span></span><span></span><span></span>
+    </button>
+    <ul class="nav-links" id="nav-links">
+      <li><a href="dashboard.html">Dashboard</a></li>
+      <li><a href="Home.html">Hub</a></li>
+      <li><a href="perfil.html">Perfil</a></li>
+      <li><a href="#" onclick="handleSignOut()">Cerrar sesión</a></li>
+    </ul>
+  </nav>
+
+  <main>
+    <div class="page-header">
+      <div class="breadcrumb"><a href="gastos.html">Gastos</a> › Otros Gastos</div>
+      <h1>Otros Gastos</h1>
+      <p class="page-subtitle">Agrega cualquier gasto que no encaje en las otras categorías</p>
+    </div>
+
+    <div class="date-selector">
+      <button class="date-arrow" onclick="changeMonth(-1)">&#8249;</button>
+      <select id="month-select" onchange="onDateChange()">
+        <option value="0">Enero</option><option value="1">Febrero</option><option value="2">Marzo</option>
+        <option value="3">Abril</option><option value="4">Mayo</option><option value="5">Junio</option>
+        <option value="6">Julio</option><option value="7">Agosto</option><option value="8">Septiembre</option>
+        <option value="9">Octubre</option><option value="10">Noviembre</option><option value="11">Diciembre</option>
+      </select>
+      <select id="year-select" onchange="onDateChange()">
+        <option value="2024">2024</option><option value="2025">2025</option>
+        <option value="2026" selected>2026</option><option value="2027">2027</option>
+        <option value="2028">2028</option><option value="2029">2029</option>
+      </select>
+      <button class="date-arrow" onclick="changeMonth(1)">&#8250;</button>
+    </div>
+
+    <div class="fields-grid" id="fields-grid">
+      <div class="field-card field-card-wide">
+        <div class="field-label">
+          Mis gastos
+          <button class="add-btn" onclick="addOtro()">+</button>
+        </div>
+        <div id="otros-container"></div>
+        <p class="otros-empty-hint" id="otros-empty-hint">Pulsa <strong>+</strong> para agregar un gasto</p>
+      </div>
+    </div>
+
+    <div class="total-bar">
+      <span class="total-label">Total Otros Gastos:</span>
+      <span class="total-amount" id="total-display">$0.00</span>
+    </div>
+    <div class="action-row">
+      <button class="btn-save" onclick="guardarDatos()">Guardar y regresar al Hub</button>
+    </div>
+  </main>
+
+  <footer>
+    <p>Copyright &copy; 2026</p>
+    <a href="contact.html">¿Quieres contactarnos?</a>
+  </footer>
+
+  <script>
+    // Hide/show the empty hint based on whether there are any items
+    const container = document.getElementById('otros-container');
+    const hint = document.getElementById('otros-empty-hint');
+    const observer = new MutationObserver(() => {
+      hint.style.display = container.children.length > 0 ? 'none' : 'block';
+    });
+    observer.observe(container, { childList: true });
+  </script>
+</body>
+</html>

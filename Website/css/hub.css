@@ -346,3 +346,4 @@ footer p, footer a {
   font-size: 0.8rem;
   white-space: nowrap;
 }
+.cat-btn.otros-gastos { border-top: 3px solid var(--accent-yellow); }

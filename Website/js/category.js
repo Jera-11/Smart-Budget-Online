@@ -45,8 +45,24 @@ function createExtraField(id, nombre = '', monto = '') {
       <span class="field-symbol">$</span>
       <input type="number" class="field-input" id="extra-val-${id}" placeholder="0.00" min="0" step="0.01" value="${monto}">
     </div>
+    <button class="recur-btn recur-btn-extra" title="Configurar como recurrente" aria-label="Marcar como recurrente" data-extra-id="${id}">
+      <svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/></svg>
+    </button>
     <button class="remove-btn" onclick="${config.removeFnName}(${id})">✕</button>
   `;
+
+  // Check if this nombre already has an active recurring setting
+  const recurBtn = div.querySelector('.recur-btn-extra');
+  if (recurBtn) {
+    if (currentUserEmail && nombre) {
+      const key = config.otherTable + ':_otro_:' + nombre;
+      const recur = recurCache[key];
+      const { mes, anio } = getMesAnio();
+      if (isRecurActiveForMonth(recur, mes, anio)) recurBtn.classList.add('active');
+    }
+    recurBtn.addEventListener('click', (e) => { e.preventDefault(); openRecurModal(null, id); });
+  }
+
   return div;
 }
 
@@ -59,6 +75,9 @@ async function cargarDatos() {
   }
 
   currentUserEmail = user.email;
+
+  // Load recurring settings from Supabase into memory cache
+  await loadRecurCache(user.email);
 
   const { mes, anio } = getMesAnio();
 
@@ -97,6 +116,7 @@ async function cargarDatos() {
     .eq('anio', anio);
 
   if (container && otros && otros.length > 0) {
+    hasExistingData = true; // items exist — don't double-apply recurrentes
     otros.forEach((otro) => {
       otherCount += 1;
       container.appendChild(createExtraField(otherCount, otro.nombre || '', otro.monto ?? ''));
@@ -197,7 +217,16 @@ async function guardarDatos() {
     .from(config.table)
     .upsert(datos, { onConflict: 'email,mes,anio' });
 
-  if (error) { alert('Error al guardar: ' + error.message); return; }
+  // A schema cache error on the totals row is non-fatal: items still save correctly.
+  // Hard-stop only for real errors (auth, permissions, network).
+  if (error) {
+    const isSchemaCacheError = error.message?.includes('schema cache') || error.code === 'PGRST204';
+    if (!isSchemaCacheError) {
+      alert('Error al guardar: ' + error.message);
+      return;
+    }
+    console.warn('Schema cache warning (non-fatal):', error.message);
+  }
 
   await db.from(config.otherTable).delete().eq('email', email).eq('mes', mes).eq('anio', anio);
 
@@ -210,6 +239,49 @@ async function guardarDatos() {
       await db.from(config.otherTable).insert({ email, mes, anio, nombre, monto });
     }
   }
+
+  // Sync recurring amounts with whatever was just saved.
+  // Ensures the stored monto always reflects the real saved value,
+  // even if the user set up the recurring before entering the amount.
+  const syncPromises = [];
+
+  for (const fieldId of config.fields) {
+    const recur = getFieldRecurrente(fieldId);
+    if (!recur?.active) continue;
+    const savedAmount = parseFloat(document.getElementById(fieldId)?.value) || 0;
+    if (savedAmount === recur.amount) continue;
+    recurCache[getFieldStorageKey(fieldId)] = { ...recur, amount: savedAmount };
+    syncPromises.push(
+      db.from('recurrentes')
+        .update({ monto: savedAmount })
+        .eq('email', email)
+        .eq('tabla', config.table)
+        .eq('campo', fieldId)
+    );
+  }
+
+  // Also sync "otros" recurring amounts
+  const otroPrefix = config.otherTable + ':_otro_:';
+  document.querySelectorAll('.extra-field').forEach(field => {
+    const id = field.id.replace('extra-', '');
+    const nombre = document.getElementById('extra-label-' + id)?.value?.trim() || '';
+    if (!nombre) return;
+    const cacheKey = otroPrefix + nombre;
+    const recur = recurCache[cacheKey];
+    if (!recur?.active) return;
+    const savedAmount = parseFloat(document.getElementById('extra-val-' + id)?.value) || 0;
+    if (savedAmount === recur.amount) return;
+    recurCache[cacheKey] = { ...recur, amount: savedAmount };
+    syncPromises.push(
+      db.from('recurrentes')
+        .update({ monto: savedAmount })
+        .eq('email', email)
+        .eq('tabla', config.table)
+        .eq('campo', nombre)
+    );
+  });
+
+  await Promise.all(syncPromises);
 
   alert('¡Guardado exitosamente!');
   window.location.href = 'Home.html';
@@ -231,38 +303,91 @@ async function handleSignOut() {
 // ---- RECURRING / RECURRENTES FEATURE ----
 // =============================================================
 
-const RECUR_STORAGE_KEY = 'sbo_recurrentes';
+// In-memory cache: "tabla:campo" -> { active, amount, endMes, endAnio }
+// Loaded fresh from Supabase each time cargarDatos() runs.
+let recurCache = {};
+
 let currentUserEmail = null;
-let recurModalFieldId = null;
+let recurModalFieldId = null;  // set when modal is for a static field
+let recurModalExtraId = null;  // set when modal is for an "otro" extra field
 
-// -- LocalStorage helpers --
+// -- Load all recurrentes for this user+table from Supabase into cache --
 
-function getAllRecurrentes() {
-  try { return JSON.parse(localStorage.getItem(RECUR_STORAGE_KEY) || '{}'); }
-  catch { return {}; }
+async function loadRecurCache(email) {
+  recurCache = {};
+  const { data, error } = await db
+    .from('recurrentes')
+    .select('*')
+    .eq('email', email)
+    .eq('tabla', config.table);
+
+  if (error || !data) return;
+
+  data.forEach(row => {
+    const key = row.es_otro
+      ? config.otherTable + ':_otro_:' + row.campo
+      : config.table + ':' + row.campo;
+    recurCache[key] = {
+      active: row.activo,
+      amount: row.monto,
+      endMes: row.fin_mes,
+      endAnio: row.fin_anio
+    };
+  });
 }
 
-function saveAllRecurrentes(data) {
-  localStorage.setItem(RECUR_STORAGE_KEY, JSON.stringify(data));
-}
+// -- Cache read helpers (sync — safe to call anywhere after loadRecurCache) --
 
-function getUserRecurrentes(email) {
-  return getAllRecurrentes()[email] || {};
+function getCachedRecur(key) {
+  return recurCache[key] || null;
 }
 
 function getFieldStorageKey(fieldId) {
   return config.table + ':' + fieldId;
 }
 
-function getFieldRecurrente(email, fieldId) {
-  return getUserRecurrentes(email)[getFieldStorageKey(fieldId)] || null;
+function getFieldRecurrente(fieldId) {
+  return getCachedRecur(getFieldStorageKey(fieldId));
 }
 
-function setFieldRecurrente(email, fieldId, settings) {
-  const all = getAllRecurrentes();
-  if (!all[email]) all[email] = {};
-  all[email][getFieldStorageKey(fieldId)] = settings;
-  saveAllRecurrentes(all);
+// -- Write a single recurrente to Supabase and update the cache --
+
+async function setRecurrente(campo, esOtro, settings) {
+  if (!currentUserEmail) return;
+
+  const cacheKey = esOtro
+    ? config.otherTable + ':_otro_:' + campo
+    : config.table + ':' + campo;
+
+  // Update cache immediately so UI is responsive
+  if (settings.active) {
+    recurCache[cacheKey] = settings;
+  } else {
+    delete recurCache[cacheKey];
+  }
+
+  if (settings.active) {
+    await db.from('recurrentes').upsert(
+      {
+        email: currentUserEmail,
+        tabla: config.table,
+        campo: campo,
+        es_otro: esOtro,
+        activo: true,
+        monto: settings.amount,
+        fin_mes: settings.endMes || null,
+        fin_anio: settings.endAnio || null
+      },
+      { onConflict: 'email,tabla,campo' }
+    );
+  } else {
+    // Remove the row instead of setting activo=false, keeps table clean
+    await db.from('recurrentes')
+      .delete()
+      .eq('email', currentUserEmail)
+      .eq('tabla', config.table)
+      .eq('campo', campo);
+  }
 }
 
 // -- Check if a recurring rule applies to a given month/year --
@@ -275,33 +400,58 @@ function isRecurActiveForMonth(recur, mes, anio) {
   return false;
 }
 
-// -- Auto-fill recurring fields into an empty month --
+// -- Auto-fill recurring fields into an empty month (reads from cache) --
 
 function applyRecurrentes(email, mes, anio) {
-  const userRecur = getUserRecurrentes(email);
+  // Static fields
   config.fields.forEach(fieldId => {
-    const recur = userRecur[getFieldStorageKey(fieldId)];
+    const recur = getFieldRecurrente(fieldId);
     if (!isRecurActiveForMonth(recur, mes, anio)) return;
     const input = document.getElementById(fieldId);
     if (input) input.value = recur.amount;
   });
+
+  // "Otros" recurring entries — create extra field rows for each active one
+  const otroPrefix = config.otherTable + ':_otro_:';
+  const container = getOtherContainer();
+  if (container) {
+    Object.entries(recurCache).forEach(([key, recur]) => {
+      if (!key.startsWith(otroPrefix)) return;
+      if (!isRecurActiveForMonth(recur, mes, anio)) return;
+      const nombre = key.slice(otroPrefix.length);
+      otherCount += 1;
+      container.appendChild(createExtraField(otherCount, nombre, recur.amount));
+    });
+  }
+
   calcularTotal();
 }
 
-// -- Refresh the visual state (green badge) on all field cards --
+// -- Refresh the visual state (green badge) on all cards (reads from cache) --
 
 function updateCardVisuals() {
-  if (!currentUserEmail) return;
   const { mes, anio } = getMesAnio();
-  const userRecur = getUserRecurrentes(currentUserEmail);
 
+  // Static field cards
   document.querySelectorAll('.field-card:not(.field-card-wide)').forEach(card => {
     const input = card.querySelector('.field-input');
     if (!input || !input.id) return;
-    const recur = userRecur[getFieldStorageKey(input.id)];
+    const recur = getFieldRecurrente(input.id);
     const isActive = isRecurActiveForMonth(recur, mes, anio);
     card.classList.toggle('recurring', isActive);
-    const btn = card.querySelector('.recur-btn');
+    const btn = card.querySelector('.recur-btn:not(.recur-btn-extra)');
+    if (btn) btn.classList.toggle('active', isActive);
+  });
+
+  // "Otros" extra fields
+  const otroPrefix = config.otherTable + ':_otro_:';
+  document.querySelectorAll('.extra-field').forEach(field => {
+    const extraId = field.id.replace('extra-', '');
+    const nombre = document.getElementById('extra-label-' + extraId)?.value || '';
+    if (!nombre) return;
+    const recur = recurCache[otroPrefix + nombre];
+    const isActive = isRecurActiveForMonth(recur, mes, anio);
+    const btn = field.querySelector('.recur-btn-extra');
     if (btn) btn.classList.toggle('active', isActive);
   });
 }
@@ -386,7 +536,7 @@ function buildRecurModal() {
       </div>
 
       <p class="recur-info-text">
-        Al navegar a un mes sin datos, este campo se rellenará automáticamente con el monto indicado.
+        Al navegar a un mes sin datos, este campo se rellenará automáticamente con el monto indicado. Recuerda hacer clic en <strong>Guardar</strong> en cada mes para que los cambios queden registrados.
       </p>
 
       <div class="recur-panel-actions">
@@ -419,9 +569,9 @@ function buildRecurModal() {
   });
 }
 
-// -- Open the modal for a given field --
+// -- Open the modal for a given field (fieldId) or "otro" extra field (extraId) --
 
-async function openRecurModal(fieldId) {
+async function openRecurModal(fieldId, extraId = null) {
   buildRecurModal();
 
   if (!currentUserEmail) {
@@ -431,22 +581,33 @@ async function openRecurModal(fieldId) {
   }
 
   recurModalFieldId = fieldId;
+  recurModalExtraId = extraId;
 
-  // Get label text (strip child buttons)
-  const input = document.getElementById(fieldId);
-  const card = input?.closest('.field-card');
-  let labelText = fieldId;
-  if (card) {
-    const labelEl = card.querySelector('.field-label');
-    if (labelEl) {
-      const clone = labelEl.cloneNode(true);
-      clone.querySelectorAll('button').forEach(b => b.remove());
-      labelText = clone.textContent.trim();
+  let labelText, currentValue, recur;
+
+  if (extraId !== null) {
+    // "Otro" extra field mode
+    const nombreInput = document.getElementById('extra-label-' + extraId);
+    const amountInput = document.getElementById('extra-val-' + extraId);
+    labelText = nombreInput?.value?.trim() || '(sin nombre)';
+    currentValue = parseFloat(amountInput?.value) || 0;
+    recur = recurCache[config.otherTable + ':_otro_:' + labelText] || null;
+  } else {
+    // Static field mode
+    const input = document.getElementById(fieldId);
+    const card = input?.closest('.field-card');
+    labelText = fieldId;
+    if (card) {
+      const labelEl = card.querySelector('.field-label');
+      if (labelEl) {
+        const clone = labelEl.cloneNode(true);
+        clone.querySelectorAll('button').forEach(b => b.remove());
+        labelText = clone.textContent.trim();
+      }
     }
+    currentValue = parseFloat(input?.value) || 0;
+    recur = getFieldRecurrente(fieldId);
   }
-
-  const currentValue = parseFloat(input?.value) || 0;
-  const recur = getFieldRecurrente(currentUserEmail, fieldId);
 
   document.getElementById('recur-field-name').textContent = labelText;
   document.getElementById('recur-amount-display').textContent = '$' + currentValue.toFixed(2);
@@ -484,17 +645,16 @@ function closeRecurModal() {
   overlay.classList.remove('visible');
   setTimeout(() => overlay.classList.add('hidden'), 200);
   recurModalFieldId = null;
+  recurModalExtraId = null;
 }
 
-// -- Save recurring settings --
+// -- Save recurring settings to Supabase --
 
-function saveRecurModal() {
-  if (!currentUserEmail || !recurModalFieldId) return;
+async function saveRecurModal() {
+  if (!currentUserEmail) return;
 
   const isActive = document.getElementById('recur-active-toggle').checked;
   const endType = document.querySelector('input[name="recur-end-type"]:checked')?.value;
-  const input = document.getElementById(recurModalFieldId);
-  const amount = parseFloat(input?.value) || 0;
 
   let endMes = null, endAnio = null;
   if (isActive && endType === 'date') {
@@ -502,9 +662,35 @@ function saveRecurModal() {
     endAnio = parseInt(document.getElementById('recur-end-anio').value);
   }
 
-  setFieldRecurrente(currentUserEmail, recurModalFieldId, { active: isActive, amount, endMes, endAnio });
-  updateCardVisuals();
-  closeRecurModal();
+  // Snapshot before closeRecurModal() nulls these out
+  const snapshotFieldId = recurModalFieldId;
+  const snapshotExtraId = recurModalExtraId;
+
+  const settings = { active: isActive, endMes, endAnio, amount: 0 };
+
+  if (snapshotExtraId !== null) {
+    // Saving an "otro" extra field
+    const nombreInput = document.getElementById('extra-label-' + snapshotExtraId);
+    const nombre = nombreInput?.value?.trim() || '';
+    if (!nombre) {
+      showToast('Escribe una descripción antes de marcar como recurrente', false);
+      return;
+    }
+    settings.amount = parseFloat(document.getElementById('extra-val-' + snapshotExtraId)?.value) || 0;
+    closeRecurModal();
+    await setRecurrente(nombre, true, settings);
+    // Update this extra field's button visual
+    const btn = document.querySelector('#extra-' + snapshotExtraId + ' .recur-btn-extra');
+    if (btn) btn.classList.toggle('active', isActive);
+  } else {
+    // Saving a static field
+    if (!snapshotFieldId) return;
+    settings.amount = parseFloat(document.getElementById(snapshotFieldId)?.value) || 0;
+    closeRecurModal();
+    await setRecurrente(snapshotFieldId, false, settings);
+    updateCardVisuals();
+  }
+
   showToast(isActive ? '↻  Campo marcado como recurrente' : 'Recurrente desactivado', isActive);
 }
 

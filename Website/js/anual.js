@@ -75,6 +75,13 @@ function changeYear(direction) {
 
 function onYearChange() { cargarAnual(); }
 
+// ---- HELPER: sum otros_gastos items ----
+async function fetchOtrosGastosTotal(email, mes, anio) {
+  const { data } = await db.from('gastos_otros_items')
+    .select('monto').eq('email', email).eq('mes', mes).eq('anio', anio);
+  return (data || []).reduce((s, r) => s + (parseFloat(r.monto) || 0), 0);
+}
+
 // ---- MAIN LOAD ----
 async function cargarAnual() {
   const { data: { user } } = await db.auth.getUser();
@@ -105,9 +112,13 @@ async function cargarAnual() {
     fetchAll('ahorros',        'Total_ahorros'),
   ]);
 
+  const otrosGastosArr = await Promise.all(
+    mesesNum.map(m => fetchOtrosGastosTotal(email, m, anio))
+  );
+
   const gastosArr = mesesNum.map((_, i) =>
     hogarArr[i] + transpArr[i] + saludArr[i] + alimentosArr[i] +
-    familiaArr[i] + proteccionArr[i] + ahorrosArr[i]
+    familiaArr[i] + proteccionArr[i] + ahorrosArr[i] + otrosGastosArr[i]
   );
 
   const disponibleArr = mesesNum.map((_, i) =>
@@ -124,7 +135,7 @@ async function cargarAnual() {
   window._anualData = {
     ingresosArr, deudasArr, hogarArr, transpArr,
     saludArr, alimentosArr, familiaArr, proteccionArr, ahorrosArr,
-    gastosArr, disponibleArr,
+    otrosGastosArr, gastosArr, disponibleArr,
     totalIngresos, totalGastos, totalDeudas, totalDisponible,
     anio, sum
   };
@@ -221,6 +232,7 @@ async function cargarAnual() {
     { label: '🛒 Alimentos',    datos: alimentosArr,   clase: 'row-gastos',     total: sum(alimentosArr) },
     { label: '👨‍👩‍👧 Familia',     datos: familiaArr,    clase: 'row-gastos',     total: sum(familiaArr) },
     { label: '🛡️ Proteccion',   datos: proteccionArr,  clase: 'row-gastos',     total: sum(proteccionArr) },
+    { label: '📦 Otros Gastos', datos: otrosGastosArr, clase: 'row-gastos',     total: sum(otrosGastosArr) },
     { label: '💰 Ahorros',      datos: ahorrosArr,     clase: 'row-gastos',     total: sum(ahorrosArr) },
     { label: '💸 Total Gastos', datos: gastosArr,      clase: 'row-gastos',     total: totalGastos },
     { label: '💵 Disponible',   datos: disponibleArr,  clase: 'row-disponible', total: totalDisponible },
@@ -273,7 +285,7 @@ async function exportarPDF() {
 
   if (!data) { alert('Los datos aún se están cargando. Intenta de nuevo.'); return; }
 
-  const { ingresosArr, gastosArr, deudasArr, disponibleArr,
+  const { ingresosArr, gastosArr, deudasArr, disponibleArr, otrosGastosArr,
           totalIngresos, totalGastos, totalDeudas, totalDisponible,
           filas, sum } = data;
 

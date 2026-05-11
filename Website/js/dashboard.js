@@ -75,6 +75,13 @@ function changeMonth(direction) {
 
 function onDateChange() { cargarDashboard(); }
 
+// ---- HELPER: sum otros_gastos items (avoids schema cache issues) ----
+async function fetchOtrosGastosTotal(email, mes, anio) {
+  const { data } = await db.from('gastos_otros_items')
+    .select('monto').eq('email', email).eq('mes', mes).eq('anio', anio);
+  return (data || []).reduce((s, r) => s + (parseFloat(r.monto) || 0), 0);
+}
+
 // ---- MAIN LOAD ----
 async function cargarDashboard() {
   const { data: { user } } = await db.auth.getUser();
@@ -92,7 +99,8 @@ async function cargarDashboard() {
   // Fetch all totals
   const [
     totalIngresos, totalDeudas, totalHogar, totalTransp,
-    totalSalud, totalAlimentos, totalFamilia, totalProteccion, totalAhorros
+    totalSalud, totalAlimentos, totalFamilia, totalProteccion, totalAhorros,
+    totalOtrosGastos
   ] = await Promise.all([
     fetchTotal('ingresos',       'Total_ingresos', email, mes, anio),
     fetchTotal('deudas',         'Total_deudas',   email, mes, anio),
@@ -103,10 +111,11 @@ async function cargarDashboard() {
     fetchTotal('familia',        'Total_familia',  email, mes, anio),
     fetchTotal('proteccion',     'Total_protec',   email, mes, anio),
     fetchTotal('ahorros',        'Total_ahorros',  email, mes, anio),
+    fetchOtrosGastosTotal(email, mes, anio),
   ]);
 
   const totalGastos = totalHogar + totalTransp + totalSalud +
-                      totalAlimentos + totalFamilia + totalProteccion + totalAhorros;
+                      totalAlimentos + totalFamilia + totalProteccion + totalAhorros + totalOtrosGastos;
   const disponible  = totalIngresos - totalDeudas - totalGastos;
 
   // ===== SECCIÓN 1: SUMMARY CARDS =====
@@ -139,6 +148,7 @@ async function cargarDashboard() {
     { nombre: 'Familia',     valor: totalFamilia },
     { nombre: 'Protección',  valor: totalProteccion },
     { nombre: 'Ahorros',     valor: totalAhorros },
+    { nombre: 'Otros Gastos', valor: totalOtrosGastos },
     { nombre: 'Deudas',      valor: totalDeudas },
   ].filter(c => c.valor > 0);
 
@@ -249,8 +259,9 @@ async function cargarDashboard() {
     { nombre: 'Salud',            icono: '🏥', real: totalSalud,      plan: planData?.plan_salud      ?? 0 },
     { nombre: 'Alimentos',        icono: '🛒', real: totalAlimentos,  plan: planData?.plan_alimentos  ?? 0 },
     { nombre: 'Familia',          icono: '👨‍👩‍👧', real: totalFamilia,   plan: planData?.plan_familia    ?? 0 },
-    { nombre: 'Protección',       icono: '🛡️', real: totalProteccion, plan: planData?.plan_proteccion ?? 0 },
-    { nombre: 'Ahorros',          icono: '💰', real: totalAhorros,    plan: planData?.plan_ahorros    ?? 0 },
+    { nombre: 'Protección',       icono: '🛡️', real: totalProteccion,   plan: planData?.plan_proteccion   ?? 0 },
+    { nombre: 'Otros Gastos',     icono: '📦', real: totalOtrosGastos, plan: planData?.plan_otros_gastos ?? 0 },
+    { nombre: 'Ahorros',          icono: '💰', real: totalAhorros,      plan: planData?.plan_ahorros      ?? 0 },
     { nombre: 'Deudas',           icono: '💳', real: totalDeudas,     plan: planData?.plan_deudas     ?? 0 },
   ];
 
@@ -287,8 +298,9 @@ async function cargarDashboard() {
     { nombre: 'Salud',            icono: '🏥', total: totalSalud,      tipo: 'gasto',   href: 'salud.html' },
     { nombre: 'Alimentos',        icono: '🛒', total: totalAlimentos,  tipo: 'gasto',   href: 'alimentos.html' },
     { nombre: 'Familia',          icono: '👨‍👩‍👧', total: totalFamilia,   tipo: 'gasto',   href: 'familia.html' },
-    { nombre: 'Protección',       icono: '🛡️', total: totalProteccion, tipo: 'gasto',   href: 'proteccion.html' },
-    { nombre: 'Ahorros',          icono: '💰', total: totalAhorros,    tipo: 'ingreso', href: 'ahorros.html' },
+    { nombre: 'Protección',       icono: '🛡️', total: totalProteccion,   tipo: 'gasto',   href: 'proteccion.html' },
+    { nombre: 'Otros Gastos',     icono: '📦', total: totalOtrosGastos, tipo: 'gasto',   href: 'otros_gastos.html' },
+    { nombre: 'Ahorros',          icono: '💰', total: totalAhorros,      tipo: 'ingreso', href: 'ahorros.html' },
   ].filter(item => item.total > 0)
    .sort((a, b) => b.total - a.total)
    .slice(0, 5);
@@ -323,7 +335,8 @@ async function cargarDashboard() {
   if (mesPrev === 0) { mesPrev = 12; anioPrev -= 1; }
 
   const [prevIngresos, prevDeudas, prevHogar, prevTransp,
-         prevSalud, prevAlimentos, prevFamilia, prevProteccion, prevAhorros
+         prevSalud, prevAlimentos, prevFamilia, prevProteccion, prevAhorros,
+         prevOtrosGastos
   ] = await Promise.all([
     fetchTotal('ingresos',       'Total_ingresos', email, mesPrev, anioPrev),
     fetchTotal('deudas',         'Total_deudas',   email, mesPrev, anioPrev),
@@ -334,10 +347,11 @@ async function cargarDashboard() {
     fetchTotal('familia',        'Total_familia',  email, mesPrev, anioPrev),
     fetchTotal('proteccion',     'Total_protec',   email, mesPrev, anioPrev),
     fetchTotal('ahorros',        'Total_ahorros',  email, mesPrev, anioPrev),
+    fetchOtrosGastosTotal(email, mesPrev, anioPrev),
   ]);
 
   const prevGastos = prevHogar + prevTransp + prevSalud + prevAlimentos +
-                     prevFamilia + prevProteccion + prevAhorros;
+                     prevFamilia + prevProteccion + prevAhorros + prevOtrosGastos;
 
   const meses = ['Enero','Febrero','Marzo','Abril','Mayo','Junio',
                  'Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
@@ -652,9 +666,14 @@ async function _generarPDF(includeAnual) {
       fetchAll('ahorros',        'Total_ahorros'),
     ]);
 
+    // Fetch otros gastos month by month via items sum
+    const otrosGastosArr = await Promise.all(
+      mesesNum.map(m => fetchOtrosGastosTotal(email, m, anioNum))
+    );
+
     const gastosArr     = mesesNum.map((_, i) =>
       hogarArr[i] + transpArr[i] + saludArr[i] + alimentosArr[i] +
-      familiaArr[i] + proteccionArr[i] + ahorrosArr[i]
+      familiaArr[i] + proteccionArr[i] + ahorrosArr[i] + otrosGastosArr[i]
     );
     const disponibleArr = mesesNum.map((_, i) =>
       ingresosArr[i] - deudasArr[i] - gastosArr[i]
@@ -774,6 +793,7 @@ async function _generarPDF(includeAnual) {
       { label: 'Alimentos',    datos: alimentosArr,   clase: 'gastos',     total: sumArr(alimentosArr) },
       { label: 'Familia',      datos: familiaArr,     clase: 'gastos',     total: sumArr(familiaArr) },
       { label: 'Proteccion',   datos: proteccionArr,  clase: 'gastos',     total: sumArr(proteccionArr) },
+      { label: 'Otros Gastos', datos: otrosGastosArr, clase: 'gastos',     total: sumArr(otrosGastosArr) },
       { label: 'Ahorros',      datos: ahorrosArr,     clase: 'gastos',     total: sumArr(ahorrosArr) },
       { label: 'Total Gastos', datos: gastosArr,      clase: 'gastos',     total: totalGastos },
       { label: 'Disponible',   datos: disponibleArr,  clase: 'disponible', total: totalDisponible },

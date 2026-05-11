@@ -48,7 +48,7 @@ function fmt(num) {
 
 const INGRESOS_DETALLE_KEYS = ['salario1', 'salario2', 'ss', 'veterano', 'pensiones', 'bonos', 'regalos', 'inversiones', 'reintegros'];
 const DEUDAS_DETALLE_KEYS = ['prestamos', 'matricula', 'vivienda', 'tarjeta', 'otra'];
-const GASTOS_DETALLE_KEYS = ['hogar', 'transp', 'salud', 'alimentos', 'familia', 'proteccion'];
+const GASTOS_DETALLE_KEYS = ['hogar', 'transp', 'salud', 'alimentos', 'familia', 'proteccion', 'otros-gastos'];
 const AHORROS_DETALLE_KEYS = ['cuenta-ahorros', 'ahorros-inversiones', 'emergencias'];
 
 function sumToTotal(tipo) {
@@ -73,6 +73,13 @@ function sumToTotal(tipo) {
   }
 }
 
+// ---- HELPER: fetch otros gastos total (sums items — avoids schema cache issues) ----
+async function fetchOtrosGastosTotal(email, mes, anio) {
+  const { data } = await db.from('gastos_otros_items')
+    .select('monto').eq('email', email).eq('mes', mes).eq('anio', anio);
+  return (data || []).reduce((s, r) => s + (parseFloat(r.monto) || 0), 0);
+}
+
 // ---- CALCULAR RESUMEN ----
 async function calcular() {
   const { data: { user } } = await db.auth.getUser();
@@ -84,7 +91,8 @@ async function calcular() {
 
   const [
     totalIngresos, totalDeudas, totalHogar, totalTransp,
-    totalSalud, totalAlimentos, totalFamilia, totalProteccion, totalAhorros
+    totalSalud, totalAlimentos, totalFamilia, totalProteccion, totalAhorros,
+    totalOtrosGastos
   ] = await Promise.all([
     fetchTotal('ingresos',       'Total_ingresos', email, mes, anio),
     fetchTotal('deudas',         'Total_deudas',   email, mes, anio),
@@ -95,6 +103,7 @@ async function calcular() {
     fetchTotal('familia',        'Total_familia',  email, mes, anio),
     fetchTotal('proteccion',     'Total_protec',   email, mes, anio),
     fetchTotal('ahorros',        'Total_ahorros',  email, mes, anio),
+    fetchOtrosGastosTotal(email, mes, anio),
   ]);
 
   // Deudas campos individuales
@@ -137,6 +146,7 @@ async function calcular() {
     hogar: totalHogar, transp: totalTransp, salud: totalSalud,
     alimentos: totalAlimentos, familia: totalFamilia,
     proteccion: totalProteccion, ahorros: totalAhorros,
+    'otros-gastos': totalOtrosGastos,
     cuentaAhorros, ahorrosInversiones, emergencias
   };
 
@@ -162,11 +172,12 @@ async function calcular() {
   document.getElementById('r-salud').textContent      = fmt(totalSalud);
   document.getElementById('r-alimentos').textContent  = fmt(totalAlimentos);
   document.getElementById('r-familia').textContent    = fmt(totalFamilia);
-  document.getElementById('r-proteccion').textContent = fmt(totalProteccion);
-  document.getElementById('r-ahorros').textContent    = fmt(totalAhorros);
+  document.getElementById('r-proteccion').textContent  = fmt(totalProteccion);
+  document.getElementById('r-ahorros').textContent     = fmt(totalAhorros);
+  document.getElementById('r-otros-gastos').textContent = fmt(totalOtrosGastos);
 
   const totalGastos = totalHogar + totalTransp + totalSalud +
-                      totalAlimentos + totalFamilia + totalProteccion + totalAhorros;
+                      totalAlimentos + totalFamilia + totalProteccion + totalAhorros + totalOtrosGastos;
   realValues.gastosTotal = totalGastos;
   document.getElementById('r-gastos-total').textContent = fmt(totalGastos);
 
@@ -286,9 +297,10 @@ async function cargarPlaneado(email, mes, anio) {
     'p-salud':      data?.plan_salud,
     'p-alimentos':  data?.plan_alimentos,
     'p-familia':    data?.plan_familia,
-    'p-proteccion': data?.plan_proteccion,
-    'p-ahorros':    data?.plan_ahorros,
-    'p-gastos-total': data?.plan_gastos_total ?? ((data?.plan_hogar || 0) + (data?.plan_transp || 0) + (data?.plan_salud || 0) + (data?.plan_alimentos || 0) + (data?.plan_familia || 0) + (data?.plan_proteccion || 0)),
+    'p-proteccion':   data?.plan_proteccion,
+    'p-otros-gastos': data?.plan_otros_gastos,
+    'p-ahorros':      data?.plan_ahorros,
+    'p-gastos-total': data?.plan_gastos_total ?? ((data?.plan_hogar || 0) + (data?.plan_transp || 0) + (data?.plan_salud || 0) + (data?.plan_alimentos || 0) + (data?.plan_familia || 0) + (data?.plan_proteccion || 0) + (data?.plan_otros_gastos || 0)),
   };
 
   Object.entries(campos).forEach(([id, val]) => {
@@ -325,9 +337,10 @@ function actualizarRealEnPlan() {
     'pr-salud':     realValues.salud,
     'pr-alimentos': realValues.alimentos,
     'pr-familia':   realValues.familia,
-    'pr-proteccion':realValues.proteccion,
-    'pr-ahorros':   realValues.ahorros,
-    'pr-gastos-total': realValues.gastosTotal,
+    'pr-proteccion':    realValues.proteccion,
+    'pr-ahorros':       realValues.ahorros,
+    'pr-otros-gastos':  realValues['otros-gastos'],
+    'pr-gastos-total':  realValues.gastosTotal,
   };
   Object.entries(map).forEach(([id, val]) => {
     const el = document.getElementById(id);
@@ -454,6 +467,7 @@ async function guardarPlaneado() {
     plan_alimentos:  parseFloat(document.getElementById('p-alimentos')?.value)  || 0,
     plan_familia:    parseFloat(document.getElementById('p-familia')?.value)    || 0,
     plan_proteccion: parseFloat(document.getElementById('p-proteccion')?.value) || 0,
+    plan_otros_gastos: parseFloat(document.getElementById('p-otros-gastos')?.value) || 0,
     plan_gastos_total: parseFloat(document.getElementById('p-gastos-total')?.value) || 0,
     plan_ahorros:    parseFloat(document.getElementById('p-ahorros')?.value)    || 0,
     plan_cuenta_ahorros: parseFloat(document.getElementById('p-cuenta-ahorros')?.value) || 0,
